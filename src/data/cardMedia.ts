@@ -6,6 +6,9 @@ const photos = import.meta.glob<string>('../card-photos/{cards,generals,roles}/*
 
 export type CardCollection = 'cards' | 'generals' | 'roles'
 
+// These files were already enhanced by the contributor; don't apply the PDF scan filter.
+export const enhancedGeneralPhotos: ReadonlySet<string> = new Set(['zhugeliang'])
+
 export function cardPhoto(collection: CardCollection, id: string) {
   const filenames = ['webp', 'jpg', 'jpeg', 'png'].map((ext) => `../card-photos/${collection}/${id}.${ext}`)
   return filenames.map((filename) => photos[filename]).find(Boolean)

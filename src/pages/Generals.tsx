@@ -3,7 +3,7 @@ import { Search, Swords } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { CardPhoto, FullCardPhoto, PublisherCardClip, PublisherCardPhoto } from '../components/CardMedia'
 import { Hearts, Modal, PageHeader, Stars, VerifyBadge } from '../components/ui'
-import { cardPhoto, generalClips } from '../data/cardMedia'
+import { cardPhoto, enhancedGeneralPhotos, generalClips } from '../data/cardMedia'
 import { factionById, factions, generals } from '../data/generals'
 import type { Faction, General } from '../data/types'
 import { tierInfo } from '../components/tier'
@@ -12,6 +12,7 @@ const photoCount = generals.filter((g) => cardPhoto('generals', g.id)).length
 
 export function GeneralDetail({ g }: { g: General }) {
   const photo = cardPhoto('generals', g.id)
+  const isEnhancedPhoto = enhancedGeneralPhotos.has(g.id)
   const cardCode = g.source.find((s) => s.id === 'thai-card-photo')?.note
   const clip = generalClips[g.id]
   return (
@@ -24,8 +25,8 @@ export function GeneralDetail({ g }: { g: General }) {
       </div>
       {photo && (
         <figure className="mb-5 rounded-xl border border-gold-500/30 p-3">
-          <FullCardPhoto src={photo} name={g.nameTh} imageClassName="card-scan max-w-[27rem]" />
-          {cardCode && <figcaption className="mt-2 text-center text-xs muted">ภาพจากการ์ดจริง © YOKAGAMES · ภาพประกอบ Kayak</figcaption>}
+          <FullCardPhoto src={photo} name={g.nameTh} imageClassName={`max-w-[27rem] ${isEnhancedPhoto ? '' : 'card-scan'}`} />
+          {cardCode && <figcaption className="mt-2 text-center text-xs muted">{isEnhancedPhoto ? 'ภาพหน้าการ์ดฉบับปรับความชัดจากผู้ใช้' : 'ภาพจากการ์ดจริง'} · การ์ดต้นฉบับ © YOKAGAMES · ภาพประกอบ Kayak</figcaption>}
         </figure>
       )}
       {!photo && clip !== undefined && <PublisherCardClip key={g.id} name={g.nameTh} start={clip} />}
@@ -117,7 +118,7 @@ export default function Generals() {
           const photo = cardPhoto('generals', g.id)
           return (
             <button key={g.id} onClick={() => setSel(g)} className="panel overflow-hidden text-left transition hover:-translate-y-1 hover:border-gold-400" style={{ borderTop: `4px solid ${factionById[g.faction].color}` }}>
-              {photo && <CardPhoto src={photo} name={g.nameTh} className="card-scan aspect-[127/176] w-full p-2" />}
+              {photo && <CardPhoto src={photo} name={g.nameTh} className={`aspect-[127/176] w-full p-2 ${enhancedGeneralPhotos.has(g.id) ? '' : 'card-scan'}`} />}
               <div className="p-3">
                 <p className="font-serif text-lg font-bold">{g.nameTh}</p>
                 <p className="text-xs muted">{g.nameEn} · {factionById[g.faction].nameTh}</p>
