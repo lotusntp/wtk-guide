@@ -20,6 +20,7 @@
   .h-title { @apply text-2xl md:text-3xl font-bold text-gold-600 dark:text-gold-300; }
   .muted { @apply text-ink-600/80 dark:text-paper-200/70; }
   .input { @apply w-full rounded-xl border border-gold-500/40 bg-white px-4 py-2.5 dark:bg-ink-700 focus:outline-none focus:ring-2 focus:ring-gold-400; }
+  .card-scan { filter: url(#card-scan-sharpness) contrast(1.14) saturate(1.08); }
 }
 
 @media print {

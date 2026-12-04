@@ -1,7 +1,7 @@
 import type { BeginnerTier, Difficulty, Faction, General, Skill } from './types'
 
 /**
- * ชื่อขุนพลภาษาไทย: ตามสารบัญคลิป Lanlalen EP584 (ผู้แปลฉบับไทย)
+ * ชื่อขุนพลภาษาไทย: ตามหน้าการ์ดเมื่อมีภาพอ้างอิง หรือตามสารบัญคลิป Lanlalen EP584
  * ชื่อทักษะ: ถอดจากเสียงในคลิปเดียวกัน (nameVerified=false = ยังไม่แน่ใจตัวสะกด)
  * รายละเอียดทักษะ / พลังชีวิต: กติกาต้นฉบับ + คำอธิบายในคลิป
  */
@@ -14,16 +14,17 @@ const s = (
   opts: Partial<Pick<Skill, 'lord' | 'passive' | 'nameVerified'>> = {},
 ): Skill => ({ nameTh, nameEn, description, when, example, nameVerified: opts.nameVerified ?? true, lord: opts.lord, passive: opts.passive })
 
-type G = Omit<General, 'edition' | 'source' | 'verificationStatus' | 'image'> & { status?: General['verificationStatus'] }
+type G = Omit<General, 'edition' | 'source' | 'verificationStatus' | 'image'> & { status?: General['verificationStatus']; cardCode?: string }
 
-const g = (x: G): General => ({
+const g = ({ cardCode, ...x }: G): General => ({
   ...x,
   edition: 'standard',
   image: `assets/generals/${x.id}.svg`,
-  source: [{ id: 'lanlalen-ep584' }, { id: 'lanlalen-product' }, { id: 'ltk-standard' }],
-  verificationStatus: x.status ?? (x.skills.every((k) => k.nameVerified) ? 'partial' : 'pending'),
+  source: [...(cardCode ? [{ id: 'thai-card-photo' as const, note: cardCode }] : []), { id: 'lanlalen-ep584' }, { id: 'lanlalen-product' }, { id: 'ltk-standard' }],
+  verificationStatus: x.status ?? (cardCode ? 'verified' : x.skills.every((k) => k.nameVerified) ? 'partial' : 'pending'),
   verificationNote:
     x.verificationNote ??
+    (cardCode ? `ชื่อ พลังชีวิต และทักษะเทียบกับการ์ดฉบับภาษาไทย (${cardCode}) แล้ว คำอธิบายบนเว็บเป็นสำนวนเรียบเรียง` : undefined) ??
     'ชื่อขุนพลตรงกับคลิปผู้แปล; พลังชีวิตและข้อความทักษะต้องเทียบตัวอักษรกับหน้าการ์ดจริงอีกครั้ง',
 })
 
@@ -54,8 +55,9 @@ export const generals: General[] = [
   }),
   g({
     id: 'zhugeliang', nameTh: 'จูกัดเหลียง', nameEn: 'Zhuge Liang', aliases: ['Zhuge Liang', 'ขงเบ้ง', 'ขงเม้ง'], faction: 'shu', hp: 3, gender: 'male',
+    cardCode: 'SHU 004',
     skills: [
-      s('หยั่งรู้ฟ้าดิน', 'Stargaze (Guanxing)', 'ช่วงเริ่มเทิร์น (ก่อนตัดสิน) ดูการ์ดบนกองจั่วเท่ากับจำนวนผู้เล่นที่ยังมีชีวิต (สูงสุด 5) แล้วจัดลำดับวางไว้บนหรือใต้กองได้ตามใจ', 'ช่วงเริ่มเทิร์น', 'โดนมีสุขลืมเมือง → วางการ์ด ♥ ไว้บนสุดเพื่อให้ตัดสินรอด', { nameVerified: false }),
+      s('หยั่งรู้ฟ้าดิน', 'Stargaze (Guanxing)', 'ดูการ์ดบนสุดของกองจั่วตามจำนวนขุนพลที่ยังรอด สูงสุด 5 ใบ แล้วจัดลำดับใหม่ จะวางไว้บนกอง ใต้กอง หรือแบ่งวางทั้งสองด้านก็ได้', 'ครั้งเดียวในขั้นเตรียมการของตัวเอง', 'เหลือขุนพล 4 คน → ดู 4 ใบ แล้วเก็บใบที่อยากจั่วไว้บนกอง ส่วนใบอื่นวางใต้กอง'),
       s('กลยุทธ์เมืองว่าง', 'Empty City (Kongcheng)', 'ทักษะติดตัว: เมื่อไม่มีการ์ดบนมือ ผู้อื่นใช้การ์ดโจมตีหรือท้าสู้กับคุณไม่ได้', 'ตลอดเวลา', 'ไม่มีการ์ดในมือ → คนอื่นโจมตีจูกัดเหลียงไม่ได้', { passive: true }),
     ],
     strengths: 'ควบคุมการ์ดที่จะจั่วได้ทั้งเกม', cautions: 'พลังชีวิตน้อย ต้องจำลำดับการ์ดบนกอง',
@@ -162,13 +164,13 @@ export const generals: General[] = [
     ...tier('yellow', 2, ['มีทักษะจักรพรรดิ', 'ข้อยกเว้นกรณีท้าสู้']),
   }),
   g({
-    id: 'simayi', nameTh: 'ซุมาอี้', nameEn: 'Sima Yi', aliases: ['Sima Yi', 'สุมาอี้', 'ซือหม่าอี้'], faction: 'wei', hp: 3, gender: 'male',
+    id: 'simayi', nameTh: 'สุมาอี้', nameEn: 'Sima Yi', aliases: ['Sima Yi', 'ซุมาอี้', 'ซือหม่าอี้'], faction: 'wei', hp: 3, gender: 'male',
+    cardCode: 'WEI 002',
     skills: [
       s('กลยุทธ์โต้กลับ', 'Feedback (Fankui)', 'เมื่อได้รับความเสียหาย หยิบการ์ด 1 ใบจากผู้สร้างความเสียหาย (บนมือหรืออุปกรณ์)', 'หลังได้รับความเสียหาย', 'โดนโจมตี → ขโมยม้าของผู้โจมตี'),
-      s('กำหนดชะตา', 'Devilish (Guicai)', 'ก่อนผลตัดสินของใครก็ตามมีผล ลงการ์ดบนมือ 1 ใบแทนการ์ดตัดสินได้', 'ทุกครั้งที่มีการตัดสิน', 'โจโฉตัดสินมีสุขลืมเมือง → ซุมาอี้ลง ♠ แทน ทำให้โจโฉโดนข้ามเทิร์น'),
+      s('กำหนดชะตา', 'Devilish (Guicai)', 'เมื่อเปิดการ์ดตัดสินของขุนพลคนใดก็ตาม ใช้การ์ดบนมือ 1 ใบเป็นผลตัดสินแทนได้ จากนั้นทิ้งใบที่ใช้แทน', 'หลังเปิดการ์ดตัดสิน ก่อนใช้ผลตัดสิน', 'โจโฉเปิด ♥ เพื่อตัดสินมีสุขลืมเมือง → สุมาอี้ลง ♠ แทน ทำให้โจโฉต้องข้ามช่วงเล่นการ์ด'),
     ],
     strengths: 'ควบคุมผลตัดสินของทั้งโต๊ะ', cautions: 'การเปลี่ยนผลตัดสินมักเผยฝ่ายของตัวเอง',
-    verificationNote: 'คลิปผู้แปลสะกด "ซุมาอี้" ในสารบัญ แต่หน้าสินค้าใช้ "สุมาอี้" – รอเทียบหน้าการ์ด',
     ...tier('red', 4, ['เปลี่ยนผลตัดสิน', 'แทรกแซงเทิร์นผู้อื่น']),
   }),
   g({
@@ -225,8 +227,9 @@ export const generals: General[] = [
   }),
   g({
     id: 'diaochan', nameTh: 'เตียวเสี้ยน', nameEn: 'Diao Chan', aliases: ['Diao Chan', 'เตียวเสียน', 'เตียวฉาน'], faction: 'qun', hp: 3, gender: 'female',
+    cardCode: 'QUN 003',
     skills: [
-      s('สาวงามยุยง', 'Seed of Animosity (Lijian)', 'ครั้งเดียวต่อเทิร์น: ทิ้งการ์ด 1 ใบ เลือกขุนพลชาย 2 คนให้ท้าสู้กัน (เลือกว่าใครเป็นฝ่ายเริ่ม)', 'ช่วงเล่นการ์ด', 'ให้กำเหลงกับซุมาอี้ท้าสู้กัน'),
+      s('สาวงามยุยง', 'Seed of Animosity (Lijian)', 'ทิ้งการ์ด 1 ใบ เพื่อให้ขุนพลชาย 2 คนท้าสู้กัน เลือกได้ว่าให้ใครลงการ์ดโจมตีก่อน ผลของทักษะนี้ยกเลิกไม่ได้', 'ครั้งเดียวในช่วงเล่นการ์ดของตัวเอง', 'ให้กำเหลงกับสุมาอี้ท้าสู้กัน โดยให้สุมาอี้ลงโจมตีก่อน'),
       s('งามกลบแสงจันทร์', 'Eclipse the Moon (Biyue)', 'ช่วงจบเทิร์น จั่ว 1 ใบ', 'ช่วงจบเทิร์น', 'ทิ้งการ์ดให้เหลือเท่าเลือดก่อน แล้วจึงจั่ว 1'),
     ],
     strengths: 'ให้ศัตรูตีกันเอง', cautions: 'กรณีพิเศษกับกลยุทธ์เมืองว่าง และย้อนรอยศัตรู',

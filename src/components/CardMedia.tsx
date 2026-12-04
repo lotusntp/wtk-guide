@@ -9,10 +9,10 @@ export function CardPhoto({ src, name, className = '' }: { src: string; name: st
     : <img src={src} alt={`ภาพหน้าการ์ด ${name}`} loading="lazy" decoding="async" className={`object-contain ${className}`} onError={() => setFailed(true)} />
 }
 
-export function FullCardPhoto({ src, name }: { src: string; name: string }) {
+export function FullCardPhoto({ src, name, imageClassName = 'max-h-96' }: { src: string; name: string; imageClassName?: string }) {
   return (
-    <a href={src} target="_blank" rel="noreferrer" className="self-start text-center text-sm underline">
-      <CardPhoto src={src} name={name} className="mx-auto max-h-96 w-full rounded-xl" />
+    <a href={src} target="_blank" rel="noreferrer" className="block self-start text-center text-sm underline">
+      <CardPhoto src={src} name={name} className={`mx-auto mb-2 w-full rounded-xl ${imageClassName}`} />
       เปิดภาพการ์ดขนาดเต็ม
     </a>
   )

@@ -8,7 +8,7 @@ export interface SourceRef {
   note?: string
 }
 
-export type SourceId = 'lanlalen-product' | 'lanlalen-ep584' | 'ltk-standard' | 'bgg-standard'
+export type SourceId = 'lanlalen-product' | 'lanlalen-ep584' | 'ltk-standard' | 'bgg-standard' | 'thai-card-photo'
 
 export interface Verifiable {
   source: SourceRef[]

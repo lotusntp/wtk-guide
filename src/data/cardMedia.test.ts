@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { atPublisher, generalClips, publisherEmbed, strategyClips } from './cardMedia'
+import { atPublisher, cardPhoto, generalClips, publisherEmbed, strategyClips } from './cardMedia'
 import { generals } from './generals'
 import { cards } from './cards'
 
 describe('official card references', () => {
+  it.each([['zhugeliang', 'SHU 004'], ['diaochan', 'QUN 003'], ['simayi', 'WEI 002']])(
+    'uses the matching full-card photo and printed source for %s',
+    (id, cardCode) => {
+      expect(cardPhoto('generals', id)).toContain(`${id}.webp`)
+      expect(generals.find((g) => g.id === id)?.source).toContainEqual({ id: 'thai-card-photo', note: cardCode })
+    },
+  )
+
   it('maps every general to exactly one chapter', () => {
     expect(Object.keys(generalClips).sort()).toEqual(generals.map((g) => g.id).sort())
     expect(new Set(Object.values(generalClips)).size).toBe(generals.length)

@@ -9,6 +9,12 @@ export interface Source {
 }
 
 export const sources: Record<SourceId, Source> = {
+  'thai-card-photo': {
+    id: 'thai-card-photo',
+    title: 'ภาพถ่ายการ์ดขุนพล WTK Standard Edition ฉบับภาษาไทย',
+    kind: 'ภาพถ่ายการ์ดจริงจากผู้ใช้ที่ส่งภาพให้เว็บไซต์',
+    covers: 'จูกัดเหลียง (SHU 004), เตียวเสี้ยน (QUN 003) และสุมาอี้ (WEI 002)',
+  },
   'lanlalen-product': {
     id: 'lanlalen-product',
     title: 'Lanlalen – WTK: War of the Three Kingdoms ยุทธพิชัยสามก๊ก [TH] (หน้าสินค้า)',

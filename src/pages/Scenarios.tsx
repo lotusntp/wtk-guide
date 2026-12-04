@@ -10,7 +10,7 @@ import { evaluate } from '../lib/victory'
 const roleCls: Record<RoleId, string> = {
   emperor: 'border-gold-400 text-gold-400', loyalist: 'border-sky-500 text-sky-500', rebel: 'border-blood-400 text-blood-400', renegade: 'border-violet-500 text-violet-400',
 }
-const imgFor = (name: string) => generals.find((g) => g.nameTh === name)?.image ?? 'assets/roles/rebel.svg'
+const imgFor = (name: string) => generals.find((g) => g.nameTh === name || g.aliases.includes(name))?.image ?? 'assets/roles/rebel.svg'
 
 type P = { id: string; name: string; role: RoleId; alive: boolean; hp: number }
 
