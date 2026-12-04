@@ -1,9 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { atPublisher, cardPhoto, generalClips, publisherEmbed, strategyClips } from './cardMedia'
+import { atPublisher, cardPhoto, generalClips, publisherEmbed, restoredGeneralCardCodes, strategyClips } from './cardMedia'
 import { generals } from './generals'
 import { cards } from './cards'
 
 describe('official card references', () => {
+  it('has a restored full-card image and distinct printed ID for every general', () => {
+    expect(Object.keys(restoredGeneralCardCodes).sort()).toEqual(generals.map((g) => g.id).sort())
+    const cardCodes = Object.values(restoredGeneralCardCodes)
+    expect(new Set(cardCodes).size).toBe(generals.length)
+    for (const g of generals) {
+      expect(cardPhoto('generals', g.id)).toContain(`${g.id}.webp`)
+      expect(restoredGeneralCardCodes[g.id]).toMatch(new RegExp(`^${g.faction.toUpperCase()} \\d{3}$`))
+    }
+  })
+
   it.each([['zhugeliang', 'SHU 004'], ['diaochan', 'QUN 003'], ['simayi', 'WEI 002']])(
     'uses the matching full-card photo and printed source for %s',
     (id, cardCode) => {
