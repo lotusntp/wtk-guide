@@ -16,6 +16,9 @@ export interface Seat {
   weapon: string | null
   /** armor card id, or null */
   armor?: string | null
+  /** which +1 / −1 horse card is equipped (photo id), when known */
+  plusHorseId?: string | null
+  minusHorseId?: string | null
   /** +1 horse: others see this player 1 further */
   plusHorse: boolean
   /** −1 horse: this player sees others 1 closer */
