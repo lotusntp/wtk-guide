@@ -9,6 +9,7 @@ import type { CardCategory, GameCard } from '../data/types'
 
 const cats = Object.keys(categoryLabels) as CardCategory[]
 const photoCount = cards.filter((c) => cardPhoto('cards', c.id)).length
+const photoComplete = photoCount === cards.length
 const displayName = (c: GameCard) => c.nameTh ?? suppliedCardNames[c.id] ?? c.nameEn
 
 function Row({ k, v }: { k: string; v: string }) {
@@ -32,14 +33,15 @@ export default function Cards() {
   const list = useMemo(() => {
     const t = q.trim().toLowerCase()
     return cards.filter((c) => (!withPhoto || cardPhoto('cards', c.id)) && (cat === 'all' || c.category === cat) && (!t || [
-      displayName(c), c.nameEn, c.ability, ...(horsePhotoSamples[c.id]?.map((sample) => sample.name) ?? []),
+      displayName(c), c.nameEn, c.ability, ...(c.ex ? ['EX'] : []), ...(horsePhotoSamples[c.id]?.map((sample) => sample.name) ?? []),
     ].join(' ').toLowerCase().includes(t)))
   }, [q, cat, withPhoto])
 
   return (
     <div>
       <PageHeader title="การ์ดพิชัยยุทธ" subtitle="สารานุกรมการ์ดที่ใช้เล่น คลิกการ์ดเพื่อดูรายละเอียด" icon={<Layers />} />
-      {!withPhoto && <PublisherCardPhoto collection="cards" />}
+      {!withPhoto && !photoComplete && <PublisherCardPhoto collection="cards" />}
+      {photoComplete && <p className="mb-4 text-sm muted">มีภาพหน้าการ์ดเต็มใบครบ {photoCount} รายการตามคู่มือ · กดที่การ์ดเพื่อเปิดภาพขนาดเต็ม</p>}
       <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center">
         <label className="relative flex-1">
           <span className="sr-only">ค้นหาการ์ด</span>
@@ -59,7 +61,7 @@ export default function Cards() {
             else next.set('photo', '1')
             setParams(next)
           }}>
-          มีภาพการ์ดเต็มใบ ({photoCount})
+          {photoComplete ? 'แสดงการ์ดแบบภาพใหญ่' : `มีภาพการ์ดเต็มใบ (${photoCount})`}
         </button>}
         <p className="text-sm muted">พบ {list.length} การ์ด</p>
       </div>
@@ -74,7 +76,10 @@ export default function Cards() {
               <div className="p-3">
                 <p className="font-serif text-lg font-bold leading-tight">{displayName(c)}</p>
                 <p className="text-xs muted">{displayName(c) !== c.nameEn ? c.nameEn : 'รอตรวจสอบชื่อไทย'}</p>
-                <p className="mt-1 text-xs text-gold-600 dark:text-gold-300">{categoryLabels[c.category]}</p>
+                <div className="mt-1 flex items-center gap-2 text-xs text-gold-600 dark:text-gold-300">
+                  <span>{categoryLabels[c.category]}</span>
+                  {c.ex && <span className="rounded border border-current px-1 font-semibold">EX</span>}
+                </div>
                 {samples && <p className="mt-1 text-xs muted">{samples.map((sample) => sample.name).join(' · ')}</p>}
                 <div className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-xs muted">
                   {c.range && <span>ระยะ {c.range}</span>}
@@ -93,6 +98,7 @@ export default function Cards() {
           <div>
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <span className="chip-off">{categoryLabels[sel.category]}</span>
+              {sel.ex && <span className="chip-off font-bold">EX</span>}
               <span className="text-sm muted">{sel.nameEn}</span>
               <VerifyBadge status={sel.verificationStatus} note={sel.verificationNote} />
             </div>

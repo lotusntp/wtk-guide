@@ -9,6 +9,12 @@ export interface Source {
 }
 
 export const sources: Record<SourceId, Source> = {
+  'thai-equipment-image': {
+    id: 'thai-equipment-image',
+    title: 'ภาพหน้าการ์ดอุปกรณ์ WTK ภาษาไทยจากผู้ใช้',
+    kind: 'ภาพจากผู้ใช้ ยังไม่ได้เทียบกับการ์ดฉบับพิมพ์',
+    covers: 'ชื่อ ระยะ และความสามารถของอุปกรณ์ตามภาพ รวมถึงโล่จักรพรรดิ EX และดาบหางปิง EX',
+  },
   'thai-card-photo': {
     id: 'thai-card-photo',
     title: 'ภาพถ่ายการ์ดขุนพล WTK Standard Edition ฉบับภาษาไทย',

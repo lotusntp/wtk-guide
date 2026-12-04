@@ -8,7 +8,7 @@ export interface SourceRef {
   note?: string
 }
 
-export type SourceId = 'lanlalen-product' | 'lanlalen-ep584' | 'ltk-standard' | 'bgg-standard' | 'thai-card-photo'
+export type SourceId = 'lanlalen-product' | 'lanlalen-ep584' | 'ltk-standard' | 'bgg-standard' | 'thai-card-photo' | 'thai-equipment-image'
 
 export interface Verifiable {
   source: SourceRef[]
@@ -73,6 +73,7 @@ export interface GameCard extends Verifiable {
   nameEn: string
   category: CardCategory
   delayed?: boolean
+  ex?: boolean
   range?: number
   horse?: '+1' | '-1'
   ability: string

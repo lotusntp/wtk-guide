@@ -13,11 +13,13 @@ export const suppliedCardNames: Readonly<Partial<Record<string, string>>> = {
   axe: 'ขวานก้วนสือ',
   greendragon: 'ง้าวมังกรเขียว',
   qinggang: 'กระบี่ชิงกัง',
+  halberd: 'ทวนกรีดนภา',
 }
 
 export const horsePhotoSamples: Readonly<Partial<Record<string, readonly { id: string; name: string }[]>>> = {
   'horse-plus': [
     { id: 'horse-plus', name: 'เต็กเลา' },
+    { id: 'horse-flyinglightning', name: 'เจ้าหวงเฟยเตี้ยน' },
   ],
   'horse-minus': [
     { id: 'horse-minus', name: 'ตี้หลู' },

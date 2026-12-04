@@ -2,13 +2,17 @@ import type { CardCategory, GameCard } from './types'
 
 type C = Omit<GameCard, 'edition' | 'source' | 'verificationStatus'> & {
   status?: GameCard['verificationStatus']
+  source?: GameCard['source']
 }
+
+const suppliedEquipmentSource: GameCard['source'] = [{ id: 'thai-equipment-image' }]
+const suppliedEquipmentNote = 'ข้อมูลอ้างอิงภาพหน้าการ์ดที่ผู้ใช้ส่งมา ยังไม่ได้เทียบกับการ์ดฉบับพิมพ์'
 
 /** heard = ชื่อไทยได้ยินจากคลิปผู้แปล (EP584) แต่ยังไม่ได้เทียบตัวสะกดกับหน้าการ์ด */
 const c = (x: C, heard = true): GameCard => ({
   ...x,
   edition: 'standard',
-  source: heard ? [{ id: 'lanlalen-ep584' }, { id: 'ltk-standard' }] : [{ id: 'ltk-standard' }],
+  source: x.source ?? (heard ? [{ id: 'lanlalen-ep584' }, { id: 'ltk-standard' }] : [{ id: 'ltk-standard' }]),
   verificationStatus: x.status ?? (x.nameTh ? 'partial' : 'pending'),
   verificationNote:
     x.verificationNote ??
@@ -115,14 +119,16 @@ export const cards: GameCard[] = [
   c({ id: 'doubleswords', nameTh: null, nameEn: 'Gender Double Swords', category: 'weapon', range: 2, ability: 'โจมตีขุนพลต่างเพศ: เป้าหมายเลือกทิ้งการ์ดบนมือ 1 ใบ หรือให้คุณจั่ว 1', whenToUse: 'เมื่อโจมตี', targeting: '—', example: 'ชายโจมตีหญิง → อีกฝ่ายต้องเลือก', caution: '—', exceptions: '—' }, false),
   c({ id: 'qinggang', nameTh: null, nameEn: 'Black Pommel (Qinggang Sword)', category: 'weapon', range: 2, ability: 'การ์ดโจมตีของคุณไม่สนเกราะของเป้าหมาย', whenToUse: 'เมื่อโจมตี', targeting: '—', example: 'เป้าหมายมีค่ายกล 8 ทิศ ก็ใช้ไม่ได้', caution: '—', exceptions: '—' }, false),
   c({ id: 'greendragon', nameTh: null, nameEn: 'Green Dragon Crescent Blade', category: 'weapon', range: 3, ability: 'ถ้าเป้าหมายหลบ คุณลงการ์ดโจมตีใส่เป้าหมายเดิมต่อได้', whenToUse: 'หลังถูกหลบ', targeting: '—', example: 'โจมตี → ถูกหลบ → โจมตีอีก', caution: '—', exceptions: '—' }, false),
-  c({ id: 'serpentspear', nameTh: 'ทวนอสรพิษ', nameEn: 'Serpent Spear', category: 'weapon', range: 3, ability: 'ใช้การ์ดบนมือ 2 ใบใดก็ได้แทนการ์ดโจมตี 1 ใบ', whenToUse: 'เมื่อต้องใช้หรือลงการ์ดโจมตี', targeting: '—', example: 'ทิ้ง 2 ใบ เป็นโจมตี 1 ครั้ง', caution: 'ใช้แทนการ์ดหลบไม่ได้', exceptions: 'จูล่งก็ใช้แปลงเป็นหลบไม่ได้' }),
+  c({ id: 'serpentspear', nameTh: 'ทวนอสรพิษ', nameEn: 'Serpent Spear', category: 'weapon', range: 3, ability: 'ใช้การ์ดบนมือ 2 ใบแทนการ์ดโจมตี 1 ใบ การ์ดโจมตีจะมีสีหรือดอกตามการ์ดที่ทิ้งเมื่อทั้งสองใบมีสีหรือดอกตรงกัน', whenToUse: 'เมื่อต้องใช้หรือลงการ์ดโจมตี', targeting: '—', example: 'ใช้ ♠ กับ ♣ → ได้การ์ดโจมตีสีดำที่ไม่มีดอก', caution: 'ถ้าสีหรือดอกไม่ตรงกัน จะไม่นับค่านั้น', exceptions: 'ใช้แทนการ์ดหลบไม่ได้', source: suppliedEquipmentSource, verificationNote: suppliedEquipmentNote }),
   c({ id: 'axe', nameTh: null, nameEn: 'Stone-Cleaving Axe', category: 'weapon', range: 3, ability: 'ถ้าเป้าหมายหลบ ทิ้งการ์ด 2 ใบ (มือ/อุปกรณ์) เพื่อให้โจมตีโดนอยู่ดี', whenToUse: 'หลังถูกหลบ', targeting: '—', example: 'ถูกหลบ → ทิ้ง 2 → ยังโดน', caution: 'ใช้การ์ดเยอะ', exceptions: '—', verificationNote: 'คลิปเรียกสั้น ๆ ว่า "ขวาน" – รอตรวจสอบชื่อเต็ม' }, false),
-  c({ id: 'halberd', nameTh: null, nameEn: 'Sky Scorcher Halberd', category: 'weapon', range: 4, ability: 'ถ้าการ์ดโจมตีเป็นใบสุดท้ายบนมือ เลือกเป้าหมายได้ถึง 3 คน', whenToUse: 'เมื่อโจมตีด้วยใบสุดท้าย', targeting: 'สูงสุด 3 คน', example: 'เหลือโจมตีใบเดียว → ตี 3 คนพร้อมกัน', caution: '—', exceptions: '—' }, false),
-  c({ id: 'qilinbow', nameTh: 'ธนูกิเลน', nameEn: 'Kirin Bow', category: 'weapon', range: 5, ability: 'เมื่อโจมตีโดน ทิ้งม้า 1 ตัวของเป้าหมายได้', whenToUse: 'หลังโจมตีโดน', targeting: '—', example: 'ตีโดน → ทิ้งม้า +1 ของศัตรู', caution: '—', exceptions: '—', status: 'pending', verificationNote: 'ได้ยินในคลิปว่า "ธนูกิเลน" – รอยืนยันตัวสะกด' }),
+  c({ id: 'halberd', nameTh: null, nameEn: 'Sky Scorcher Halberd', category: 'weapon', range: 4, ability: 'ถ้าการ์ดโจมตีเป็นใบสุดท้ายบนมือ เลือกเป้าหมายได้ถึง 3 คน', whenToUse: 'เมื่อโจมตีด้วยใบสุดท้าย', targeting: 'สูงสุด 3 คน', example: 'เหลือโจมตีใบเดียว → ตีได้ถึง 3 คน', caution: '—', exceptions: '—', source: suppliedEquipmentSource, verificationNote: suppliedEquipmentNote }, false),
+  c({ id: 'qilinbow', nameTh: 'ธนูกิเลน', nameEn: 'Kirin Bow', category: 'weapon', range: 5, ability: 'เมื่อการ์ดโจมตีของคุณสร้างความเสียหาย เลือกทิ้งพาหนะที่เป้าหมายติดตั้งอยู่ได้ 1 ใบ', whenToUse: 'หลังการ์ดโจมตีสร้างความเสียหาย', targeting: 'พาหนะของผู้ที่ได้รับความเสียหาย', example: 'โจมตีสร้างความเสียหาย → ทิ้งม้า +1 ของเป้าหมายได้', caution: 'ทิ้งได้เฉพาะพาหนะที่ติดตั้งอยู่', exceptions: '—', source: suppliedEquipmentSource, verificationNote: suppliedEquipmentNote }),
+  c({ id: 'hangpingsword', nameTh: 'ดาบหางปิง', nameEn: 'Hangping Sword', category: 'weapon', range: 2, ex: true, ability: 'เมื่อการ์ดโจมตีของคุณกำลังจะสร้างความเสียหาย และเป้าหมายมีการ์ดบนมือ คุณสามารถเลือกไม่สร้างความเสียหาย แล้วเลือกทิ้งการ์ดของเป้าหมาย 2 ใบจากมือและ/หรือพื้นที่ติดอุปกรณ์', whenToUse: 'ก่อนที่การ์ดโจมตีจะสร้างความเสียหาย', targeting: 'ผู้ถูกโจมตีที่มีการ์ดบนมือ', example: 'แทนที่จะสร้างความเสียหาย เลือกทิ้งการ์ดบนมือ 1 ใบกับเกราะ 1 ใบของเป้าหมาย', caution: 'ใช้ความสามารถนี้ไม่ได้ถ้าเป้าหมายไม่มีการ์ดบนมือ', exceptions: '—', source: suppliedEquipmentSource, verificationNote: suppliedEquipmentNote }),
   // ── เกราะ ──
   c({ id: 'eighttrigrams', nameTh: 'ค่ายกล 8 ทิศ', nameEn: 'Eight Trigrams', category: 'armor', ability: 'เมื่อต้องใช้การ์ดหลบ ทำการตัดสินได้ ถ้าเป็นสีแดง ถือว่าใช้การ์ดหลบแล้ว', whenToUse: 'เมื่อถูกโจมตี', targeting: '—', example: 'ถูกโจมตี ไม่มีหลบ → ตัดสินได้ ♦ → หลบสำเร็จ', caution: 'ถ้าตัดสินเป็นดำ ยังลงการ์ดหลบจริงได้', exceptions: 'การ์ดหลบจากค่ายกล ใช้เป็นโจมตีด้วยทักษะจูล่งไม่ได้' }),
+  c({ id: 'imperialshield', nameTh: 'โล่จักรพรรดิ', nameEn: 'Imperial Shield', category: 'armor', ex: true, ability: 'ทักษะติดตัว: การ์ดโจมตีดอก ♣ หรือ ♠ ไม่มีผลกับคุณ', whenToUse: 'มีผลอัตโนมัติขณะติดตั้งเกราะ', targeting: 'ตัวเอง', example: 'ถูกโจมตีด้วยการ์ดดอก ♣ → การ์ดโจมตีไม่มีผลกับคุณ', caution: 'ไม่ป้องกันการ์ดโจมตีดอก ♥ หรือ ♦', exceptions: 'อาวุธที่ทำให้เกราะไร้ผล เช่น กระบี่ชิงกัง ข้ามผลของโล่ได้', source: suppliedEquipmentSource, verificationNote: suppliedEquipmentNote }),
   // ── พาหนะ ──
-  c({ id: 'horse-plus', nameTh: 'ม้า +1', nameEn: '+1 Horse', category: 'horse', horse: '+1', ability: 'ผู้อื่นมองคุณไกลขึ้น 1', whenToUse: 'ติดตั้งในช่วงเล่นการ์ด', targeting: '—', example: 'คนข้าง ๆ ไม่มีอาวุธ จะตีคุณไม่ถึง', caution: 'ติดได้ประเภทละ 1 ตัว', exceptions: '—', verificationNote: 'ภาพการ์ดเต็กเลาที่ผู้ใช้ส่งมาระบุ +1' }, false),
+  c({ id: 'horse-plus', nameTh: 'ม้า +1', nameEn: '+1 Horse', category: 'horse', horse: '+1', ability: 'ผู้อื่นมองคุณไกลขึ้น 1', whenToUse: 'ติดตั้งในช่วงเล่นการ์ด', targeting: '—', example: 'คนข้าง ๆ ไม่มีอาวุธ จะตีคุณไม่ถึง', caution: 'ติดได้ประเภทละ 1 ตัว', exceptions: '—', verificationNote: 'ภาพการ์ดเต็กเลาและเจ้าหวงเฟยเตี้ยนที่ผู้ใช้ส่งมาระบุ +1' }, false),
   c({ id: 'horse-minus', nameTh: 'ม้า −1', nameEn: '−1 Horse', category: 'horse', horse: '-1', ability: 'คุณมองผู้อื่นใกล้ขึ้น 1', whenToUse: 'ติดตั้งในช่วงเล่นการ์ด', targeting: '—', example: 'ตีคนที่ห่าง 2 ได้แม้ไม่มีอาวุธ', caution: 'ติดได้ประเภทละ 1 ตัว', exceptions: '—', verificationNote: 'ตี้หลูเป็นม้า −1 ตามหน้าการ์ดฉบับภาษาไทยที่ผู้ใช้ยืนยัน ภาพต้าหยวนและเซ็กเธาว์ที่ส่งมาก็ระบุ −1' }, false),
 ]
 

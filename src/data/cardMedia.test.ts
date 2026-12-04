@@ -12,17 +12,19 @@ describe('official card references', () => {
     ['harvest', 'trick'], ['acedia', 'trick'],
     ['crossbow', 'weapon'], ['doubleswords', 'weapon'], ['axe', 'weapon'], ['eighttrigrams', 'armor'],
     ['greendragon', 'weapon'], ['qinggang', 'weapon'], ['horse-plus', 'horse'], ['horse-minus', 'horse'],
+    ['serpentspear', 'weapon'], ['qilinbow', 'weapon'], ['halberd', 'weapon'],
+    ['hangpingsword', 'weapon'], ['imperialshield', 'armor'],
   ])('maps the supplied full-card image for %s to the correct category', (id, category) => {
     expect(cards.find((c) => c.id === id)?.category).toBe(category)
     expect(cardPhoto('cards', id)).toContain(`${id}.webp`)
   })
 
-  it('keeps the four supplied mounts in the two matching distance groups', () => {
+  it('keeps the supplied mounts in the two matching distance groups', () => {
     const plus = horsePhotoSamples['horse-plus'] ?? []
     const minus = horsePhotoSamples['horse-minus'] ?? []
     expect(cards.find((c) => c.id === 'horse-plus')?.horse).toBe('+1')
     expect(cards.find((c) => c.id === 'horse-minus')?.horse).toBe('-1')
-    expect(plus.map((sample) => sample.name)).toEqual(['เต็กเลา'])
+    expect(plus.map((sample) => sample.name)).toEqual(['เต็กเลา', 'เจ้าหวงเฟยเตี้ยน'])
     expect(minus.map((sample) => sample.name)).toEqual(['ตี้หลู', 'ต้าหยวน', 'เซ็กเธาว์ (ม้าแดง)'])
     for (const sample of [...plus, ...minus]) {
       expect(cardPhoto('cards', sample.id)).toContain(`${sample.id}.webp`)
@@ -36,9 +38,19 @@ describe('official card references', () => {
     }
   })
 
-  it('has a full-card image for every basic and trick card in the guide', () => {
-    const required = cards.filter((c) => c.category === 'basic' || c.category === 'trick')
-    expect(required.filter((c) => !cardPhoto('cards', c.id)).map((c) => c.id)).toEqual([])
+  it('has a full-card image for every gameplay card entry in the guide', () => {
+    expect(cards.filter((c) => !cardPhoto('cards', c.id)).map((c) => c.id)).toEqual([])
+  })
+
+  it('keeps the two explicitly marked EX cards distinct from the original equipment', () => {
+    const exCards = cards.filter((c) => c.ex)
+    expect(exCards.map((c) => [c.id, c.category, c.range])).toEqual([
+      ['hangpingsword', 'weapon', 2], ['imperialshield', 'armor', undefined],
+    ])
+    for (const card of exCards) {
+      expect(card.source).toEqual([{ id: 'thai-equipment-image' }])
+      expect(card.verificationStatus).toBe('partial')
+    }
   })
 
   it('has one distinct restored full-card image code for each general', () => {
