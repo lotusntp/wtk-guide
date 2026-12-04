@@ -3,7 +3,7 @@ import { Search, Swords } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { CardPhoto, FullCardPhoto, PublisherCardClip, PublisherCardPhoto } from '../components/CardMedia'
 import { Hearts, Modal, PageHeader, Stars, VerifyBadge } from '../components/ui'
-import { cardPhoto, enhancedGeneralCardCodes, generalClips } from '../data/cardMedia'
+import { cardPhoto, enhancedGeneralCardCodes, enhancedGeneralCardNotes, generalClips } from '../data/cardMedia'
 import { factionById, factions, generals } from '../data/generals'
 import type { Faction, General } from '../data/types'
 import { tierInfo } from '../components/tier'
@@ -13,6 +13,7 @@ const photoCount = generals.filter((g) => cardPhoto('generals', g.id)).length
 export function GeneralDetail({ g }: { g: General }) {
   const photo = cardPhoto('generals', g.id)
   const enhancedCardCode = enhancedGeneralCardCodes[g.id]
+  const imageNote = enhancedGeneralCardNotes[g.id]
   const cardCode = enhancedCardCode ?? g.source.find((s) => s.id === 'thai-card-photo')?.note
   const clip = generalClips[g.id]
   return (
@@ -27,7 +28,7 @@ export function GeneralDetail({ g }: { g: General }) {
         <figure className="mb-5 rounded-xl border border-gold-500/30 p-3">
           <FullCardPhoto src={photo} name={g.nameTh} imageClassName={`max-w-[27rem] ${enhancedCardCode ? '' : 'card-scan'}`} />
           {cardCode && <figcaption className="mt-2 text-center text-xs muted">{enhancedCardCode ? 'ภาพหน้าการ์ดฉบับปรับความชัดจากผู้ใช้' : 'ภาพจากการ์ดจริง'} · การ์ดต้นฉบับ © YOKAGAMES · เครดิตภาพประกอบระบุบนการ์ด</figcaption>}
-          {(g.id === 'luxun' || g.id === 'zhaoyun') && <p className="mt-2 text-center text-sm muted">ชื่อในภาพสะกดคลาดเคลื่อน การ์ดรหัส {cardCode} คือ {g.nameTh}</p>}
+          {imageNote && <p className="mt-2 text-center text-sm muted">{imageNote}</p>}
         </figure>
       )}
       {!photo && clip !== undefined && <PublisherCardClip key={g.id} name={g.nameTh} start={clip} />}
