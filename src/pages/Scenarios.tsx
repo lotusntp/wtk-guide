@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight, Crown, Dices, Eye, EyeOff, FlaskConical, Hand, Minus, Plus, RotateCcw, Shield, Skull, Sword, Trash2, UserPlus, Wand2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Crown, LayoutGrid, Eye, EyeOff, FlaskConical, Hand, Minus, Plus, RotateCcw, Shield, Skull, Sword, Trash2, UserPlus, Wand2 } from 'lucide-react'
 import { PageHeader } from '../components/ui'
 import { scenarios } from '../data/scenarios'
 import { roleById } from '../data/roles'
-import { factionById, generals } from '../data/generals'
+import { factionById, factions, generals } from '../data/generals'
 import { cards } from '../data/cards'
 import { setupFor } from '../data/playerSetup'
 import type { RoleId } from '../data/types'
@@ -13,8 +13,13 @@ import { storage } from '../lib/asset'
 import { cardPhoto, suppliedCardNames } from '../data/cardMedia'
 
 const genById = Object.fromEntries(generals.map((g) => [g.id, g]))
+const BLANK = { ...generals[0], id: '', nameTh: 'ยังไม่เลือกขุนพล', nameEn: '', hp: 0, image: 'assets/illustrations/seat.svg' }
+const gOf = (id: string) => genById[id] ?? BLANK
+const roleLabel = (r: RoleId | null) => (r ? roleById[r].nameTh : 'ยังไม่กำหนด')
+/** ขุนพลจักรพรรดิ 3 ตัวที่จักรพรรดิเลือกได้เสมอ (อีก 2 ตัวมาจากการสุ่มในวง) */
+const LORD_GENERALS = ['caocao', 'liubei', 'sunquan']
 /** The supplied card photo when there is one, else the SVG emblem. */
-const portrait = (id: string) => cardPhoto('generals', id) ?? genById[id].image
+const portrait = (id: string) => (id && cardPhoto('generals', id)) || gOf(id).image
 const thName = (c: { id: string; nameTh: string | null; nameEn: string }) => c.nameTh ?? suppliedCardNames[c.id] ?? c.nameEn
 const weapons = cards.filter((c) => c.category === 'weapon')
 const armors = cards.filter((c) => c.category === 'armor')
@@ -41,39 +46,27 @@ const nameToId = (name: string) => generals.find((g) => g.nameTh === name || g.a
 const fromScenario = (i: number): TableState => {
   const sc = scenarios[i]
   const seats: Seat[] = sc.players.map((p) => {
-    const g = genById[nameToId(p.name)]
+    const g = gOf(nameToId(p.name))
     const maxHp = g.hp + (p.role === 'emperor' ? 1 : 0)
     return { id: p.id, generalId: g.id, role: p.role, alive: p.alive, hp: p.alive ? Math.max(1, p.hp) : 0, maxHp, weapon: null, armor: null, playerName: '', plusHorse: false, minusHorse: false }
   })
   return { seats, turnId: seats.find((s) => s.alive)!.id, mode: 'gm', label: sc.title }
 }
 
-const shuffle = <T,>(a: T[]) => {
-  const b = [...a]
-  for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] }
-  return b
-}
-const freshTable = (n: number): TableState => {
-  const s = setupFor(n) ?? setupFor(5)!
-  const roles: RoleId[] = [
-    ...Array<RoleId>(s.loyalist).fill('loyalist'), ...Array<RoleId>(s.rebel).fill('rebel'), ...Array<RoleId>(s.renegade).fill('renegade'),
-  ]
-  const order: RoleId[] = ['emperor', ...shuffle(roles)]
-  const picks = shuffle(generals).slice(0, s.players)
-  const seats = order.map((role, i) => {
-    const g = picks[i]
-    const maxHp = g.hp + (role === 'emperor' ? 1 : 0)
-    return { id: `s${i}-${g.id}`, generalId: g.id, role, alive: true, hp: maxHp, maxHp, weapon: null, armor: null, playerName: '', plusHorse: false, minusHorse: false }
-  })
-  return { seats, turnId: seats[0].id, mode: 'gm', label: `โต๊ะใหม่ ${s.players} คน` }
+const blankTable = (n: number): TableState => {
+  const seats: Seat[] = Array.from({ length: n }, (_, i) => ({
+    id: `b${Date.now()}-${i}`, playerName: '', generalId: '', role: i === 0 ? 'emperor' : null,
+    alive: true, hp: 0, maxHp: 0, weapon: null, armor: null, plusHorse: false, minusHorse: false,
+  }))
+  return { seats, turnId: seats[0].id, mode: 'gm', label: `โต๊ะเปล่า ${n} คน` }
 }
 
 /* ───────────────────────── Seat token ───────────────────────── */
 function SeatToken({ seat, x, y, size, selected, isTurn, reach, dimmed, showRole, onClick }: {
   seat: Seat; x: number; y: number; size: number; selected: boolean; isTurn: boolean; reach?: Reach; dimmed: boolean; showRole: boolean; onClick: () => void
 }) {
-  const g = genById[seat.generalId]
-  const st = showRole ? roleStyle[seat.role] : HIDDEN
+  const g = gOf(seat.generalId)
+  const st = showRole && seat.role ? roleStyle[seat.role] : HIDDEN
   const ring = reach?.canAttack ? '#4ade80' : reach?.canSteal ? '#60a5fa' : st.ring
   const shadow = selected
     ? `0 0 0 3px #faf6ee, 0 0 28px 6px ${st.glow}`
@@ -81,7 +74,7 @@ function SeatToken({ seat, x, y, size, selected, isTurn, reach, dimmed, showRole
   return (
     <button
       onClick={onClick}
-      aria-label={`${seat.playerName ? `${seat.playerName} ` : ''}${g.nameTh}${showRole ? ` ${roleById[seat.role].nameTh}` : ''} พลังชีวิต ${seat.hp}${seat.alive ? '' : ' เสียชีวิตแล้ว'}`}
+      aria-label={`${seat.playerName ? `${seat.playerName} ` : ''}${g.nameTh}${showRole ? ` ${roleLabel(seat.role)}` : ''} พลังชีวิต ${seat.hp}${seat.alive ? '' : ' เสียชีวิตแล้ว'}`}
       aria-pressed={selected}
       className="group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center transition-all duration-300 focus:outline-none"
       style={{ left: `${x}%`, top: `${y}%`, width: size * 1.5, opacity: dimmed ? 0.35 : 1, zIndex: selected ? 20 : 10 }}
@@ -107,7 +100,7 @@ function SeatToken({ seat, x, y, size, selected, isTurn, reach, dimmed, showRole
       </span>
       {seat.playerName && <span className="mt-1.5 max-w-full truncate rounded-t-md bg-gold-500 px-1.5 text-[11px] font-bold leading-4 text-ink-900 sm:text-[12px]">{seat.playerName}</span>}
       <span className={`${seat.playerName ? '' : 'mt-1.5 '}max-w-full truncate rounded-md bg-ink-900/85 px-1.5 text-[12px] font-bold leading-5 text-paper-50 sm:text-[13px]`}>{g.nameTh}</span>
-      <span className={`mt-0.5 rounded px-1.5 text-[10px] leading-4 sm:text-[11px] ${st.chip}`}>{showRole ? roleById[seat.role].nameTh : '???'}</span>
+      <span className={`mt-0.5 rounded px-1.5 text-[10px] leading-4 sm:text-[11px] ${st.chip}`}>{showRole ? roleLabel(seat.role) : '???'}</span>
       {seat.alive && (
         <span className="mt-0.5 flex gap-px text-[9px] leading-none sm:text-[10px]" aria-hidden>
           {Array.from({ length: Math.max(seat.maxHp, seat.hp) }, (_, i) => <span key={i} className={i < seat.hp ? 'text-blood-400' : 'text-paper-100/25'}>●</span>)}
@@ -134,7 +127,18 @@ export default function Scenarios() {
   const sel = seats.find((s) => s.id === selected) ?? null
   const reach = useMemo(() => (sel ? reachFrom(seats, sel.id, weaponRange) : []), [seats, sel])
   const reachById = Object.fromEntries(reach.map((r) => [r.targetId, r]))
-  const outcome = useMemo(() => evaluate(seats.map((s) => ({ id: s.id, name: genById[s.generalId].nameTh, role: s.role, alive: s.alive }))), [seats])
+    const missing = seats.filter((s) => !s.generalId || !s.role).length
+  const emperors = seats.filter((s) => s.role === 'emperor').length
+  const outcome0 = useMemo(() => evaluate(seats.map((s) => ({ id: s.id, name: gOf(s.generalId).nameTh, role: (s.role ?? 'rebel'), alive: s.alive }))), [seats])
+  const ready = missing === 0 && emperors === 1
+  const outcome: ReturnType<typeof evaluate> = ready ? outcome0 : {
+    status: 'ongoing',
+    reason: 'ยังตั้งค่าโต๊ะไม่ครบ',
+    needs: [
+      ...(missing ? [`ยังมี ${missing} ที่นั่งที่ยังไม่เลือกขุนพลหรือบทบาท`] : []),
+      ...(emperors !== 1 ? [`ต้องมีจักรพรรดิ 1 คน (ตอนนี้ ${emperors})`] : []),
+    ],
+  }
   const showRole = (s: Seat) => gm || s.role === 'emperor' || !s.alive || outcome.status === 'ended'
 
   const n = seats.length
@@ -151,7 +155,7 @@ export default function Scenarios() {
     const killer = seats.find((x) => x.id === turnId)
     if (s.alive) {
       const by = killer && killer.id !== s.id && killer.alive ? killer : null
-      setEvent(`${genById[s.generalId].nameTh} (${roleById[s.role].nameTh}) เสียชีวิต${by ? ` · ผู้กำจัด: ${genById[by.generalId].nameTh} ผู้เล่นในเทิร์น` : ''} → ${killConsequence(by?.role ?? null, s.role)}`)
+      setEvent(`${gOf(s.generalId).nameTh} (${roleLabel(s.role)}) เสียชีวิต${by ? ` · ผู้กำจัด: ${gOf(by.generalId).nameTh} ผู้เล่นในเทิร์น` : ''} → ${s.role ? killConsequence(by?.role ?? null, s.role) : "ยังไม่ได้กำหนดบทบาท จึงคิดรางวัลไม่ได้"}`)
       patch(s.id, (x) => ({ ...x, alive: false, hp: 0 }))
     } else {
       setEvent(null)
@@ -181,6 +185,11 @@ export default function Scenarios() {
 
   const lines = sel && sel.alive ? reach.filter((r) => r.canAttack || r.canSteal) : []
   const iOf = (id: string) => seats.findIndex((s) => s.id === id)
+  const seatName = (id: string) => {
+    const i = iOf(id); const x = seats[i]
+    const g = x.generalId ? gOf(x.generalId).nameTh : ''
+    return x.playerName ? (g ? `${x.playerName} (${g})` : x.playerName) : g || `ที่นั่ง ${i + 1}`
+  }
 
   return (
     <div>
@@ -201,9 +210,10 @@ export default function Scenarios() {
           {scenarios.map((s, i) => <button key={s.id} onClick={() => load(fromScenario(i))} className={label === s.title ? 'chip-on' : 'chip-off'}>{i + 1}. {s.title}</button>)}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-gold-500/20 pt-3">
-          <span className="text-sm">สุ่มโต๊ะใหม่:</span>
-          {[4, 5, 6, 7, 8, 9, 10].map((v) => <button key={v} onClick={() => setNewCount(v)} className={newCount === v ? 'chip-on' : 'chip-off'}>{v}</button>)}
-          <button onClick={() => load(freshTable(newCount))} className="btn-gold py-1.5"><Dices size={16} /> สุ่มขุนพลและบทบาท</button>
+          <span className="text-sm">จัดโต๊ะเปล่าสำหรับวงจริง:</span>
+          {[4, 5, 6, 7, 8, 9, 10].map((v) => <button key={v} onClick={() => setNewCount(v)} className={newCount === v ? 'chip-on' : 'chip-off'}>{v} คน</button>)}
+          <button onClick={() => { load(blankTable(newCount)); setSelected(null) }} className="btn-gold py-1.5"><LayoutGrid size={16} /> สร้างโต๊ะเปล่า</button>
+          <p className="w-full text-xs muted">ให้คนในวงสุ่มแจกบทบาทและขุนพลกันเองตามกติกา แล้ว GM แตะทีละที่นั่งเพื่อกรอกชื่อผู้เล่น ขุนพล และบทบาทตามจริง ที่นั่งแรกตั้งเป็นจักรพรรดิไว้ให้</p>
         </div>
       </details>
 
@@ -226,7 +236,7 @@ export default function Scenarios() {
                   ) : (
                     <>
                       <p className="mt-1 text-[11px] text-paper-100/70 sm:text-xs">เทิร์นของ</p>
-                      <p className="font-serif text-lg font-bold text-paper-50 sm:text-2xl">{genById[seats.find((s) => s.id === turnId)?.generalId ?? seats[0].generalId].nameTh}</p>
+                      <p className="font-serif text-lg font-bold text-paper-50 sm:text-2xl">{(() => { const t = seats.find((s) => s.id === turnId) ?? seats[0]; return t.playerName || gOf(t.generalId).nameTh })()}</p>
                       <button onClick={() => { set((t) => ({ ...t, turnId: nextAlive(t.seats, t.turnId) })); setEvent(null) }} className="mt-2 inline-flex items-center gap-1 rounded-full bg-blood-500 px-3 py-1 text-xs font-semibold text-paper-50 hover:bg-blood-400 sm:text-sm">เทิร์นถัดไป <ChevronRight size={14} /></button>
                     </>
                   )}
@@ -252,8 +262,8 @@ export default function Scenarios() {
           {sel && (
             <p className="mx-auto mt-1 max-w-[680px] rounded-xl border border-gold-500/40 bg-ink-900/70 px-3 py-2 text-center text-sm text-paper-100 lg:hidden" aria-live="polite">
               {sel.alive
-                ? <><strong className="text-gold-300">{genById[sel.generalId].nameTh}</strong> ตีถึง: <span className="text-emerald-300">{reach.filter((r) => r.canAttack).map((r) => genById[seats.find((x) => x.id === r.targetId)!.generalId].nameTh).join(', ') || 'ไม่มีใคร'}</span></>
-                : <>{genById[sel.generalId].nameTh} เสียชีวิตแล้ว</>}
+                ? <><strong className="text-gold-300">{gOf(sel.generalId).nameTh}</strong> ตีถึง: <span className="text-emerald-300">{reach.filter((r) => r.canAttack).map((r) => gOf(seats.find((x) => x.id === r.targetId)!.generalId).nameTh).join(', ') || 'ไม่มีใคร'}</span></>
+                : <>{gOf(sel.generalId).nameTh} เสียชีวิตแล้ว</>}
             </p>
           )}
           <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
@@ -265,7 +275,7 @@ export default function Scenarios() {
           {gm && (
             <div className="mt-3 flex justify-center gap-2">
               <button onClick={add} disabled={n >= 10} className="btn-ghost py-1.5 disabled:opacity-40"><UserPlus size={16} /> เพิ่มที่นั่ง</button>
-              <button onClick={() => load(fromScenario(0))} className="btn-ghost py-1.5"><RotateCcw size={16} /> รีเซ็ต</button>
+              <button onClick={() => load(blankTable(n))} className="btn-ghost py-1.5"><RotateCcw size={16} /> ล้างเป็นโต๊ะเปล่า</button>
             </div>
           )}
         </div>
@@ -286,6 +296,22 @@ export default function Scenarios() {
                 {gm ? <ul className="mt-2 space-y-1 text-sm">{outcome.needs.map((x) => <li key={x}>• {x}</li>)}</ul> : <p className="mt-1 text-sm muted">ยังไม่มีฝ่ายใดบรรลุเงื่อนไขชนะ</p>}
               </>
             )}
+            {gm && (() => {
+              const std = setupFor(n)
+              const cnt = (r: RoleId) => seats.filter((x) => x.role === r).length
+              return (
+                <div className="mt-3 border-t border-gold-500/20 pt-2 text-xs">
+                  <p className="mb-1 muted">บทบาทที่กำหนดแล้ว {std ? `(ตารางมาตรฐาน ${n} คน)` : ''}</p>
+                  <div className="grid grid-cols-4 gap-1 text-center">
+                    {(['emperor', 'loyalist', 'rebel', 'renegade'] as RoleId[]).map((r) => {
+                      const want = std?.[r]
+                      const ok = want === undefined || cnt(r) === want
+                      return <span key={r} className={`rounded px-1 py-0.5 ${ok ? 'bg-ink-600/30' : 'bg-blood-500/25 text-blood-400'}`}>{roleById[r].nameTh}<br /><strong>{cnt(r)}{want !== undefined ? `/${want}` : ''}</strong></span>
+                    })}
+                  </div>
+                </div>
+              )
+            })()}
             {event && <p className="mt-3 rounded-lg border border-blood-400/50 bg-blood-400/10 p-2 text-sm">⚡ {event}</p>}
           </div>
 
@@ -307,11 +333,11 @@ export default function Scenarios() {
           ) : (
             <div className="panel p-4">
               <div className="flex items-center gap-3">
-                <img src={portrait(sel.generalId)} alt={`ภาพการ์ดขุนพล ${genById[sel.generalId].nameTh}`} className="h-20 w-14 rounded-lg object-cover" style={{ objectPosition: '50% 25%' }} />
+                <img src={portrait(sel.generalId)} alt={`ภาพการ์ดขุนพล ${gOf(sel.generalId).nameTh}`} className="h-20 w-14 rounded-lg object-cover" style={{ objectPosition: '50% 25%' }} />
                 <div className="min-w-0">
                   {sel.playerName && <p className="text-sm font-bold text-gold-600 dark:text-gold-300">👤 {sel.playerName}</p>}
-                  <p className="font-serif text-xl font-bold">{genById[sel.generalId].nameTh}</p>
-                  <p className="text-sm muted">{factionById[genById[sel.generalId].faction].nameTh} · {showRole(sel) ? roleById[sel.role].nameTh : 'บทบาทลับ'}</p>
+                  <p className="font-serif text-xl font-bold">{gOf(sel.generalId).nameTh}</p>
+                  <p className="text-sm muted">{factionById[gOf(sel.generalId).faction].nameTh} · {showRole(sel) ? roleLabel(sel.role) : 'บทบาทลับ'}</p>
                 </div>
               </div>
 
@@ -321,14 +347,14 @@ export default function Scenarios() {
                   <p className="text-sm">สวมใส่: {[armorName(sel.armor) && `🛡 ${armorName(sel.armor)}`, sel.minusHorse && '🐎 ม้า −1', sel.plusHorse && '🐎 ม้า +1'].filter(Boolean).join(' · ') || <span className="muted">ไม่มีเกราะ/ม้า</span>}</p>
                   <p className="mt-2 text-sm font-semibold text-emerald-500">โจมตีถึง ({reach.filter((r) => r.canAttack).length}):</p>
                   <div className="mt-1 flex flex-wrap gap-1">
-                    {reach.filter((r) => r.canAttack).map((r) => <span key={r.targetId} className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-sm">{genById[seats.find((s) => s.id === r.targetId)!.generalId].nameTh} <span className="muted">· {r.dist}</span></span>)}
+                    {reach.filter((r) => r.canAttack).map((r) => <span key={r.targetId} className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-sm">{seatName(r.targetId)} <span className="muted">· {r.dist}</span></span>)}
                     {!reach.some((r) => r.canAttack) && <span className="text-sm muted">ไม่มีใครอยู่ในระยะ</span>}
                   </div>
                   <p className="mt-2 text-sm font-semibold text-sky-500">ลอบขโมยได้:</p>
-                  <p className="text-sm">{reach.filter((r) => r.canSteal).map((r) => genById[seats.find((s) => s.id === r.targetId)!.generalId].nameTh).join(', ') || <span className="muted">ไม่มี</span>}</p>
+                  <p className="text-sm">{reach.filter((r) => r.canSteal).map((r) => seatName(r.targetId)).join(', ') || <span className="muted">ไม่มี</span>}</p>
                   {reach.filter((r) => r.notes.length).length > 0 && (
                     <details className="mt-2 text-sm"><summary className="cursor-pointer muted">ดูวิธีคิดระยะ</summary>
-                      <ul className="mt-1 space-y-0.5">{reach.map((r) => <li key={r.targetId}>{genById[seats.find((s) => s.id === r.targetId)!.generalId].nameTh}: ที่นั่ง {r.seatDist}{r.notes.length ? ` (${r.notes.join(', ')})` : ''} = <strong>{r.dist}</strong></li>)}</ul>
+                      <ul className="mt-1 space-y-0.5">{reach.map((r) => <li key={r.targetId}>{seatName(r.targetId)}: ที่นั่ง {r.seatDist}{r.notes.length ? ` (${r.notes.join(', ')})` : ''} = <strong>{r.dist}</strong></li>)}</ul>
                     </details>
                   )}
                 </div>
@@ -347,18 +373,29 @@ export default function Scenarios() {
                     </div>
                   </div>
                   <label className="block text-sm">ขุนพล
-                    <select value={sel.generalId} onChange={(e) => { const g = genById[e.target.value]; patch(sel.id, (x) => { const maxHp = g.hp + (x.role === 'emperor' ? 1 : 0); return { ...x, generalId: g.id, maxHp, hp: x.alive ? maxHp : 0 } }) }} className="input mt-1 py-2">
-                      {generals.map((g) => <option key={g.id} value={g.id}>{g.nameTh} · {factionById[g.faction].nameTh} · ❤{g.hp}</option>)}
+                    <select value={sel.generalId} onChange={(e) => { const g = gOf(e.target.value); patch(sel.id, (x) => { const maxHp = g.hp ? g.hp + (x.role === 'emperor' ? 1 : 0) : 0; return { ...x, generalId: g.id, maxHp, hp: x.alive ? maxHp : 0 } }) }} className="input mt-1 py-2">
+                      <option value="">— ยังไม่เลือกขุนพล —</option>
+                      {sel.role === 'emperor' && (
+                        <optgroup label="ขุนพลจักรพรรดิ (เลือกได้เสมอ)">
+                          {LORD_GENERALS.map((id) => { const g = gOf(id); const used = seats.some((x) => x.id !== sel.id && x.generalId === id); return <option key={id} value={id} disabled={used}>{g.nameTh} · {factionById[g.faction].nameTh} · ❤{g.hp}{used ? ' (มีคนใช้แล้ว)' : ''}</option> })}
+                        </optgroup>
+                      )}
+                      {factions.map((f) => (
+                        <optgroup key={f.id} label={sel.role === 'emperor' ? `${f.nameTh} (ตัวที่สุ่มได้)` : f.nameTh}>
+                          {generals.filter((g) => g.faction === f.id && !(sel.role === 'emperor' && LORD_GENERALS.includes(g.id))).map((g) => { const used = seats.some((x) => x.id !== sel.id && x.generalId === g.id); return <option key={g.id} value={g.id} disabled={used}>{g.nameTh} · ❤{g.hp}{used ? ' (มีคนใช้แล้ว)' : ''}</option> })}
+                        </optgroup>
+                      ))}
                     </select>
+                    {sel.role === 'emperor' && <span className="mt-1 block text-xs muted">จักรพรรดิเลือก 1 จาก 5: ขุนพลจักรพรรดิ 3 ตัวด้านบน + 2 ตัวที่สุ่มได้ · พลังชีวิต +1 ให้อัตโนมัติ</span>}
                   </label>
                   <div className="text-sm">บทบาท
-                    <div className="mt-1 grid grid-cols-4 gap-1">
-                      {(['emperor', 'loyalist', 'rebel', 'renegade'] as RoleId[]).map((r) => (
-                        <button key={r} onClick={() => set((t) => ({ ...t, label: 'กำหนดเอง', seats: t.seats.map((x) => {
-                          if (x.id === sel.id) { const g = genById[x.generalId]; const maxHp = g.hp + (r === 'emperor' ? 1 : 0); return { ...x, role: r, maxHp, hp: Math.min(x.hp, maxHp) || (x.alive ? maxHp : 0) } }
-                          if (r === 'emperor' && x.role === 'emperor') { const g = genById[x.generalId]; return { ...x, role: 'loyalist', maxHp: g.hp, hp: Math.min(x.hp, g.hp) } }
+                    <div className="mt-1 grid grid-cols-5 gap-1">
+                      {(['emperor', 'loyalist', 'rebel', 'renegade', null] as (RoleId | null)[]).map((r) => (
+                        <button key={r ?? 'none'} onClick={() => set((t) => ({ ...t, label: 'กำหนดเอง', seats: t.seats.map((x) => {
+                          if (x.id === sel.id) { const g = gOf(x.generalId); const maxHp = g.hp ? g.hp + (r === 'emperor' ? 1 : 0) : 0; return { ...x, role: r, maxHp, hp: Math.min(x.hp, maxHp) || (x.alive ? maxHp : 0) } }
+                          if (r === 'emperor' && x.role === 'emperor') { const g = gOf(x.generalId); return { ...x, role: null, maxHp: g.hp, hp: Math.min(x.hp, g.hp) } }
                           return x
-                        }) }))} className={`rounded-lg px-1 py-1.5 text-xs font-semibold ${sel.role === r ? roleStyle[r].chip : 'border border-gold-500/30'}`}>{roleById[r].nameTh}</button>
+                        }) }))} className={`rounded-lg px-1 py-1.5 text-xs font-semibold ${sel.role === r ? (r ? roleStyle[r].chip : HIDDEN.chip) : 'border border-gold-500/30'}`}>{r ? roleById[r].nameTh : 'ไม่ระบุ'}</button>
                       ))}
                     </div>
                   </div>

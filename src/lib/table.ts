@@ -5,8 +5,10 @@ export interface Seat {
   id: string
   /** real-world name of the person sitting here (optional) */
   playerName?: string
+  /** '' = ยังไม่เลือกขุนพล */
   generalId: string
-  role: RoleId
+  /** null = ยังไม่กำหนดบทบาท */
+  role: RoleId | null
   alive: boolean
   hp: number
   maxHp: number
