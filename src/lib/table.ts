@@ -3,6 +3,8 @@ import type { RoleId } from '../data/types'
 /** One seat at the round table, as set up by the Game Master. */
 export interface Seat {
   id: string
+  /** real-world name of the person sitting here (optional) */
+  playerName?: string
   generalId: string
   role: RoleId
   alive: boolean
@@ -10,6 +12,8 @@ export interface Seat {
   maxHp: number
   /** weapon card id, or null when unarmed */
   weapon: string | null
+  /** armor card id, or null */
+  armor?: string | null
   /** +1 horse: others see this player 1 further */
   plusHorse: boolean
   /** −1 horse: this player sees others 1 closer */
