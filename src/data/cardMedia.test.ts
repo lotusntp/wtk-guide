@@ -4,6 +4,15 @@ import { generals } from './generals'
 import { cards } from './cards'
 
 describe('official card references', () => {
+  it.each([
+    ['exnihilo', 'trick'], ['duel', 'trick'], ['barbarians', 'trick'],
+    ['negate', 'trick'], ['borrowedsword', 'trick'], ['dismantle', 'trick'],
+    ['peachgarden', 'trick'], ['peach', 'basic'], ['steal', 'trick'],
+  ])('maps the supplied full-card image for %s to the correct category', (id, category) => {
+    expect(cards.find((c) => c.id === id)?.category).toBe(category)
+    expect(cardPhoto('cards', id)).toContain(`${id}.webp`)
+  })
+
   it('has one distinct restored full-card image code for each general', () => {
     expect(Object.keys(enhancedGeneralCardCodes).sort()).toEqual(generals.map((g) => g.id).sort())
     expect(new Set(Object.values(enhancedGeneralCardCodes)).size).toBe(generals.length)
