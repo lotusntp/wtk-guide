@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react'
 import { Search, Swords } from 'lucide-react'
-import { Hearts, Img, Modal, PageHeader, Stars, VerifyBadge } from '../components/ui'
+import { CardPhoto, FullCardPhoto, PublisherCardClip, PublisherCardPhoto } from '../components/CardMedia'
+import { Hearts, Modal, PageHeader, Stars, VerifyBadge } from '../components/ui'
+import { cardPhoto, generalClips } from '../data/cardMedia'
 import { factionById, factions, generals } from '../data/generals'
 import type { Faction, General } from '../data/types'
 import { tierInfo } from '../components/tier'
 
 
 export function GeneralDetail({ g }: { g: General }) {
+  const photo = cardPhoto('generals', g.id)
+  const clip = generalClips[g.id]
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -14,8 +18,9 @@ export function GeneralDetail({ g }: { g: General }) {
         <span className="text-sm muted">{g.nameEn}{g.aliases.length > 1 && ` · ชื่ออื่น: ${g.aliases.filter((a) => a !== g.nameEn).join(', ')}`}</span>
         <VerifyBadge status={g.verificationStatus} note={g.verificationNote} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-[150px_1fr]">
-        <Img src={g.image} alt={`ภาพประกอบขุนพล ${g.nameTh}`} className="w-full rounded-xl" />
+      {clip !== undefined && <PublisherCardClip key={g.id} name={g.nameTh} start={clip} />}
+      <div className={photo ? 'grid gap-4 sm:grid-cols-[200px_1fr]' : undefined}>
+        {photo && <FullCardPhoto src={photo} name={g.nameTh} />}
         <div>
           <p>พลังชีวิต: <Hearts n={g.hp} /> ({g.hp})</p>
           <p>ความยาก: <Stars n={g.difficulty} /> · <span className={`rounded px-2 py-0.5 text-xs ${tierInfo[g.tier].cls}`}>{tierInfo[g.tier].label}</span></p>
@@ -56,6 +61,7 @@ export default function Generals() {
   return (
     <div>
       <PageHeader title="ขุนพลทั้งหมด" subtitle="27 ขุนพลจาก Standard Edition — ชื่อหลักตามที่ผู้แปลใช้ ค้นหาด้วยชื่อเล่นอื่น เช่น “ขงเบ้ง” ได้" icon={<Swords />} />
+      <PublisherCardPhoto collection="generals" />
       <div className="mb-5 space-y-3">
         <label className="relative block">
           <span className="sr-only">ค้นหาขุนพล</span>
@@ -73,18 +79,21 @@ export default function Generals() {
       </div>
       <p className="mb-4 text-sm muted">พบ {list.length} ขุนพล · ระดับความยากเป็นคำแนะนำของผู้จัดทำเว็บไซต์ ไม่ใช่ระดับทางการ</p>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        {list.map((g) => (
-          <button key={g.id} onClick={() => setSel(g)} className="panel overflow-hidden text-left transition hover:-translate-y-1 hover:border-gold-400" style={{ borderTop: `4px solid ${factionById[g.faction].color}` }}>
-            <Img src={g.image} alt={`ภาพประกอบขุนพล ${g.nameTh}`} className="aspect-[5/6] w-full object-cover" />
-            <div className="p-3">
-              <p className="font-serif text-lg font-bold">{g.nameTh}</p>
-              <p className="text-xs muted">{g.nameEn} · {factionById[g.faction].nameTh}</p>
-              <p className="mt-1 text-sm"><Hearts n={g.hp} /></p>
-              <p className="text-sm"><Stars n={g.difficulty} /></p>
-              <span className={`mt-1 inline-block rounded px-2 py-0.5 text-xs ${tierInfo[g.tier].cls}`}>{tierInfo[g.tier].label}</span>
-            </div>
-          </button>
-        ))}
+        {list.map((g) => {
+          const photo = cardPhoto('generals', g.id)
+          return (
+            <button key={g.id} onClick={() => setSel(g)} className="panel overflow-hidden text-left transition hover:-translate-y-1 hover:border-gold-400" style={{ borderTop: `4px solid ${factionById[g.faction].color}` }}>
+              {photo && <CardPhoto src={photo} name={g.nameTh} className="aspect-[127/176] w-full p-2" />}
+              <div className="p-3">
+                <p className="font-serif text-lg font-bold">{g.nameTh}</p>
+                <p className="text-xs muted">{g.nameEn} · {factionById[g.faction].nameTh}</p>
+                <p className="mt-1 text-sm"><Hearts n={g.hp} /></p>
+                <p className="text-sm"><Stars n={g.difficulty} /></p>
+                <span className={`mt-1 inline-block rounded px-2 py-0.5 text-xs ${tierInfo[g.tier].cls}`}>{tierInfo[g.tier].label}</span>
+              </div>
+            </button>
+          )
+        })}
       </div>
       {list.length === 0 && <p className="panel p-6 text-center muted">ไม่พบขุนพลที่ตรงกับเงื่อนไข</p>}
       <Modal open={!!sel} onClose={() => setSel(null)} title={sel?.nameTh ?? ''}>{sel && <GeneralDetail g={sel} />}</Modal>

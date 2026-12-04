@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest'
+import { atPublisher, generalClips, publisherEmbed, strategyClips } from './cardMedia'
+import { generals } from './generals'
+import { cards } from './cards'
+
+describe('official card references', () => {
+  it('maps every general to exactly one chapter', () => {
+    expect(Object.keys(generalClips).sort()).toEqual(generals.map((g) => g.id).sort())
+    expect(new Set(Object.values(generalClips)).size).toBe(generals.length)
+    expect(generalClips.guanyu).toBe(173)
+  })
+
+  it('links only strategy cards with an identified chapter', () => {
+    expect(Object.keys(strategyClips)).toHaveLength(11)
+    expect(Object.keys(strategyClips).every((id) => cards.some((c) => c.id === id && c.category === 'trick'))).toBe(true)
+    expect(strategyClips.attack).toBeUndefined()
+  })
+
+  it('opens the same video and timestamp in both the player and external link', () => {
+    const url = new URL(atPublisher(1955))
+    const embed = new URL(publisherEmbed(1955))
+    expect(embed.hostname).toBe('www.youtube-nocookie.com')
+    expect(embed.pathname).toBe(`/embed/${url.searchParams.get('v')}`)
+    expect(url.searchParams.get('t')).toBe('1955s')
+    expect(embed.searchParams.get('start')).toBe('1955')
+  })
+})

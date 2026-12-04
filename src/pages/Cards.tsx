@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Layers, Search } from 'lucide-react'
-import { Img, Modal, PageHeader, VerifyBadge } from '../components/ui'
+import { CardPhoto, FullCardPhoto, PublisherCardClip, PublisherCardPhoto } from '../components/CardMedia'
+import { Modal, PageHeader, VerifyBadge } from '../components/ui'
+import { cardPhoto, strategyClips } from '../data/cardMedia'
 import { cards, categoryLabels } from '../data/cards'
 import type { CardCategory, GameCard } from '../data/types'
 
@@ -19,6 +21,8 @@ export default function Cards() {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState<CardCategory | 'all'>('all')
   const [sel, setSel] = useState<GameCard | null>(null)
+  const selectedPhoto = sel ? cardPhoto('cards', sel.id) : undefined
+  const selectedClip = sel ? strategyClips[sel.id] : undefined
   const list = useMemo(() => {
     const t = q.trim().toLowerCase()
     return cards.filter((c) => (cat === 'all' || c.category === cat) && (!t || `${c.nameTh ?? ''} ${c.nameEn} ${c.ability}`.toLowerCase().includes(t)))
@@ -27,6 +31,7 @@ export default function Cards() {
   return (
     <div>
       <PageHeader title="การ์ดพิชัยยุทธ" subtitle="สารานุกรมการ์ดที่ใช้เล่น คลิกการ์ดเพื่อดูรายละเอียด" icon={<Layers />} />
+      <PublisherCardPhoto collection="cards" />
       <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center">
         <label className="relative flex-1">
           <span className="sr-only">ค้นหาการ์ด</span>
@@ -38,23 +43,27 @@ export default function Cards() {
           {cats.map((c) => <button key={c} onClick={() => setCat(c)} className={cat === c ? 'chip-on' : 'chip-off'}>{categoryLabels[c]}</button>)}
         </div>
       </div>
-      <p className="mb-4 text-sm muted">พบ {list.length} การ์ด · ภาพประกอบเป็น SVG ต้นฉบับของเว็บไซต์ ไม่ใช่ภาพการ์ดทางการ (เปลี่ยนเป็นภาพจริงได้ที่ <code>public/assets/cards/</code>)</p>
+      <p className="mb-4 text-sm muted">พบ {list.length} การ์ด</p>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        {list.map((c) => (
-          <button key={c.id} onClick={() => setSel(c)} className="panel group overflow-hidden text-left transition hover:-translate-y-1 hover:border-gold-400">
-            <div className="relative">
-              <Img src={c.image} alt={`ภาพประกอบ${categoryLabels[c.category]}`} className="aspect-[10/11] w-full object-cover" />
-              {c.range && <span className="absolute right-2 top-2 rounded-full bg-ink-900/80 px-2 py-0.5 text-xs text-gold-300">ระยะ {c.range}</span>}
-              {c.delayed && <span className="absolute left-2 top-2 rounded-full bg-ink-900/80 px-2 py-0.5 text-xs text-gold-300">⏳ รอเวลา</span>}
-            </div>
-            <div className="p-3">
-              <p className="font-serif text-lg font-bold leading-tight">{c.nameTh ?? <span className="text-base text-blood-400">รอตรวจสอบชื่อไทย</span>}</p>
-              <p className="text-xs muted">{c.nameEn}</p>
-              <p className="mt-1 text-xs text-gold-600 dark:text-gold-300">{categoryLabels[c.category]}</p>
-            </div>
-          </button>
-        ))}
+        {list.map((c) => {
+          const photo = cardPhoto('cards', c.id)
+          return (
+            <button key={c.id} onClick={() => setSel(c)} className="panel overflow-hidden text-left transition hover:-translate-y-1 hover:border-gold-400">
+              {photo && <CardPhoto src={photo} name={c.nameTh ?? c.nameEn} className="aspect-[127/176] w-full p-2" />}
+              <div className="p-3">
+                <p className="font-serif text-lg font-bold leading-tight">{c.nameTh ?? c.nameEn}</p>
+                <p className="text-xs muted">{c.nameTh ? c.nameEn : 'รอตรวจสอบชื่อไทย'}</p>
+                <p className="mt-1 text-xs text-gold-600 dark:text-gold-300">{categoryLabels[c.category]}</p>
+                <div className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-xs muted">
+                  {c.range && <span>ระยะ {c.range}</span>}
+                  {c.delayed && <span>⏳ รอเวลา</span>}
+                  {strategyClips[c.id] !== undefined && <span>มีคลิปหน้าการ์ด</span>}
+                </div>
+              </div>
+            </button>
+          )
+        })}
       </div>
 
       <Modal open={!!sel} onClose={() => setSel(null)} title={sel?.nameTh ?? sel?.nameEn ?? ''}>
@@ -66,8 +75,10 @@ export default function Cards() {
               <VerifyBadge status={sel.verificationStatus} note={sel.verificationNote} />
             </div>
             {!sel.nameTh && <p className="mb-3 rounded-lg border border-blood-400/50 p-3 text-sm text-blood-400">ชื่อภาษาไทย: รอตรวจสอบกับการ์ดจริง</p>}
-            <div className="grid gap-4 sm:grid-cols-[140px_1fr]">
-              <Img src={sel.image} alt={`ภาพประกอบ${categoryLabels[sel.category]} ${sel.nameTh ?? sel.nameEn}`} className="w-full rounded-xl" />
+            {selectedClip !== undefined && <PublisherCardClip key={sel.id} name={sel.nameTh ?? sel.nameEn} start={selectedClip} />}
+            {!selectedPhoto && selectedClip === undefined && <p className="mb-3 text-sm muted">ยังไม่มีภาพหน้าการ์ดใบนี้ที่ยืนยันได้</p>}
+            <div className={selectedPhoto ? 'grid gap-4 sm:grid-cols-[200px_1fr]' : undefined}>
+              {selectedPhoto && <FullCardPhoto src={selectedPhoto} name={sel.nameTh ?? sel.nameEn} />}
               <dl>
                 <Row k="ความสามารถ" v={sel.ability} />
                 {sel.range && <Row k="ระยะโจมตี" v={String(sel.range)} />}

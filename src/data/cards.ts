@@ -1,6 +1,6 @@
 import type { CardCategory, GameCard } from './types'
 
-type C = Omit<GameCard, 'edition' | 'source' | 'verificationStatus' | 'image'> & {
+type C = Omit<GameCard, 'edition' | 'source' | 'verificationStatus'> & {
   status?: GameCard['verificationStatus']
 }
 
@@ -8,7 +8,6 @@ type C = Omit<GameCard, 'edition' | 'source' | 'verificationStatus' | 'image'> &
 const c = (x: C, heard = true): GameCard => ({
   ...x,
   edition: 'standard',
-  image: `assets/cards/${x.category}.svg`,
   source: heard ? [{ id: 'lanlalen-ep584' }, { id: 'ltk-standard' }] : [{ id: 'ltk-standard' }],
   verificationStatus: x.status ?? (x.nameTh ? 'partial' : 'pending'),
   verificationNote:

@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { Crown, ArrowDown } from 'lucide-react'
-import { Img, PageHeader, Section, VerifyBadge } from '../components/ui'
+import { CardPhoto, PublisherCardPhoto } from '../components/CardMedia'
+import { PageHeader, Section, VerifyBadge } from '../components/ui'
+import { cardPhoto } from '../data/cardMedia'
 import { roles } from '../data/roles'
 
 const tone: Record<string, { border: string; text: string; bg: string }> = {
@@ -18,14 +20,16 @@ export default function Roles() {
   return (
     <div>
       <PageHeader title="บทบาทและเงื่อนไขชนะ" subtitle="แต่ละบทบาทมีเป้าหมายต่างกัน รู้จักให้ดีก่อนลงสนาม" icon={<Crown />} />
+      <PublisherCardPhoto collection="roles" />
 
       <div className="grid gap-6 md:grid-cols-2">
         {roles.map((r) => {
           const t = tone[r.color]
+          const photo = cardPhoto('roles', r.id)
           return (
             <article key={r.id} className={`panel overflow-hidden border-2 ${t.border}`}>
-              <div className="grid sm:grid-cols-[180px_1fr]">
-                <Img src={r.image} fallback={`assets/roles/${r.id}.svg`} alt={r.imageAlt} className="h-56 w-full object-cover sm:h-full" />
+              <div className={photo ? 'grid items-start sm:grid-cols-[180px_1fr]' : undefined}>
+                {photo && <CardPhoto src={photo} name={r.nameTh} className="mx-auto max-h-72 w-full p-3" />}
                 <div className="p-5">
                   <p className={`text-sm font-semibold ${t.text}`}>{r.nameEn}</p>
                   <h2 className="font-serif text-2xl font-bold">{r.nameTh}</h2>

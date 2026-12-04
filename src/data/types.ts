@@ -81,7 +81,6 @@ export interface GameCard extends Verifiable {
   example: string
   caution: string
   exceptions: string
-  image: string
 }
 
 export interface Scenario {

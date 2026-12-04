@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { BookOpenCheck, Crown, Search, ScrollText, Swords, Users, Eye } from 'lucide-react'
 import { Img } from '../components/ui'
 import { roles } from '../data/roles'
+import { cardPhoto } from '../data/cardMedia'
+import { CardPhoto } from '../components/CardMedia'
 import { navItems } from '../components/nav'
 
 const roleRing: Record<string, string> = {
@@ -55,15 +57,18 @@ export default function Home() {
           ผู้เล่นแต่ละคนจะได้การ์ดบทบาทลับ ต้องอ่านเกมจากการกระทำของคนอื่นว่าใครอยู่ฝ่ายเดียวกัน แล้วใช้การ์ดพิชัยยุทธกับทักษะขุนพลเพื่อพาฝ่ายตัวเองไปสู่ชัยชนะ
         </p>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {roles.map((r) => (
-            <Link key={r.id} to="/roles" className={`panel group overflow-hidden ring-2 ${roleRing[r.color]} ring-offset-0`}>
-              <Img src={r.image} fallback={`assets/roles/${r.id}.svg`} alt={r.imageAlt} className="aspect-square w-full object-cover transition group-hover:scale-105" />
-              <div className="p-3">
-                <p className="font-serif text-lg font-bold">{r.nameTh}</p>
-                <p className="text-sm muted">{r.goal}</p>
-              </div>
-            </Link>
-          ))}
+          {roles.map((r) => {
+            const photo = cardPhoto('roles', r.id)
+            return (
+              <Link key={r.id} to="/roles" className={`panel overflow-hidden ring-2 ${roleRing[r.color]} ring-offset-0`}>
+                {photo && <CardPhoto src={photo} name={r.nameTh} className="aspect-[127/176] w-full p-2" />}
+                <div className="p-3">
+                  <p className="font-serif text-lg font-bold">{r.nameTh}</p>
+                  <p className="text-sm muted">{r.goal}</p>
+                </div>
+              </Link>
+            )
+          })}
         </div>
       </section>
 

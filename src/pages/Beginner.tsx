@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { CheckSquare, Info, RotateCcw, Save } from 'lucide-react'
-import { Img, PageHeader, Section } from '../components/ui'
+import { CardPhoto } from '../components/CardMedia'
+import { PageHeader, Section } from '../components/ui'
+import { cardPhoto } from '../data/cardMedia'
 import { factionById, generals } from '../data/generals'
 import type { BeginnerTier } from '../data/types'
 import { storage } from '../lib/asset'
@@ -71,11 +73,12 @@ export default function Beginner() {
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {generals.filter((g) => g.tier === t).map((g) => {
               const out = removed.includes(g.id)
+              const photo = cardPhoto('generals', g.id)
               return (
                 <li key={g.id}>
                   <label className={`panel flex cursor-pointer items-center gap-3 p-3 transition ${out ? 'opacity-50' : ''}`}>
                     <input type="checkbox" checked={out} onChange={() => toggle(g.id)} className="h-5 w-5 accent-blood-500" aria-label={`นำ ${g.nameTh} ออกจากกอง`} />
-                    <Img src={g.image} alt={`ภาพประกอบขุนพล ${g.nameTh}`} className="h-14 w-12 rounded object-cover" />
+                    {photo && <CardPhoto src={photo} name={g.nameTh} className="h-14 w-12 shrink-0" />}
                     <span className="min-w-0">
                       <span className={`block font-bold ${out ? 'line-through' : ''}`}>{g.nameTh} <span className="text-xs font-normal muted">{factionById[g.faction].nameTh}</span></span>
                       <span className="block text-xs muted">{g.tierReasons.join(' · ')}</span>
