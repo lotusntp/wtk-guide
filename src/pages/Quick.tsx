@@ -52,7 +52,7 @@ export default function Quick() {
           <p>พลังชีวิต ≤ 0 = ใกล้ตาย → ใครก็ได้ใช้เสบียงช่วย ถ้าไม่มีใครช่วย = ตาย เปิดบทบาท ทิ้งการ์ดทั้งหมด ตรวจเงื่อนไขชนะ</p>
         </Box>
         <Box title="7. รางวัลและบทลงโทษ">
-          <ul className="list-disc pl-5">{rewards.map((r) => <li key={r.title}><strong>{r.title}:</strong> {r.text}</li>)}</ul>
+          <ul className="list-disc pl-5">{rewards.map((r) => <li key={r.title}><strong>{r.title}:</strong> {r.who}</li>)}<li>ผู้กำจัด = คนที่สร้างความเสียหายครั้งสุดท้าย · ตายจากฟ้าลงโทษ/ลดเลือดเอง = ไม่มีใครได้</li></ul>
         </Box>
         <Box title="8. การตัดสิน"><p>{judgmentText}</p></Box>
         <Box title="9. ความสามารถที่เจอบ่อย">

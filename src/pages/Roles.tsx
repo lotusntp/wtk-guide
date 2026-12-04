@@ -4,6 +4,7 @@ import { CardPhoto, PublisherCardPhoto } from '../components/CardMedia'
 import { PageHeader, Section, VerifyBadge } from '../components/ui'
 import { cardPhoto } from '../data/cardMedia'
 import { roles } from '../data/roles'
+import Rewards from '../components/Rewards'
 
 const tone: Record<string, { border: string; text: string; bg: string }> = {
   gold: { border: 'border-gold-400', text: 'text-gold-500', bg: 'bg-gold-400/15' },
@@ -46,7 +47,11 @@ export default function Roles() {
         })}
       </div>
 
-      <Section title="Flowchart: เกมจบเมื่อไหร่?" className="mt-12">
+      <Section title="รางวัลและบทลงโทษเมื่อกำจัดผู้เล่น" className="mt-12">
+        <Rewards />
+      </Section>
+
+      <Section title="Flowchart: เกมจบเมื่อไหร่?">
         <div className="panel mx-auto max-w-3xl p-5">
           <Node cls="border-gold-500">มีผู้เล่นเสียชีวิต → ตรวจเงื่อนไข</Node>
           <ArrowDown className="mx-auto my-2 text-gold-500" aria-hidden />

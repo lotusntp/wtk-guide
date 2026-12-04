@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight, Crown, Eye, EyeOff, FlaskConical, Hand, Heart, LayoutGrid, Minus, Plus, RotateCcw, Search, Shield, Skull, Sword, Swords, Trash2, User, UserPlus, Wand2 } from 'lucide-react'
+import { Ban, ChevronLeft, ChevronRight, Crown, Eye, EyeOff, FlaskConical, Gift, Hand, Heart, LayoutGrid, Minus, Plus, RotateCcw, Search, Shield, Skull, Sword, Swords, Trash2, User, UserPlus, Wand2 } from 'lucide-react'
 import { PageHeader } from '../components/ui'
 import GeneralPicker from '../components/GeneralPicker'
 import EquipPicker, { type EquipOption } from '../components/EquipPicker'
@@ -151,7 +151,9 @@ export default function Scenarios() {
     return { ...t, seats: t.seats.map((x) => ({ playerName: '', armor: null, ...x })) }
   })
   const [selected, setSelected] = useState<string | null>(null)
-  const [event, setEvent] = useState<string | null>(null)
+  const [event, setEventRaw] = useState<{ text: string; tone: 'reward' | 'penalty' | 'none' } | null>(null)
+  const setEvent = (text: string | null, tone: 'reward' | 'penalty' | 'none' = 'none') => setEventRaw(text ? { text, tone } : null)
+  const [killPrompt, setKillPrompt] = useState<{ seatId: string; killerId: string } | null>(null)
   const [newCount, setNewCount] = useState(6)
   const [picker, setPicker] = useState(false)
   const [slot, setSlot] = useState<Slot | null>(null)
@@ -203,16 +205,27 @@ export default function Scenarios() {
       : k === 'armor' ? { ...x, armor: card }
         : k === 'minus' ? { ...x, minusHorse: !!card, minusHorseId: card }
           : { ...x, plusHorse: !!card, plusHorseId: card })
+  const who = (x: Seat) => x.playerName ? `${x.playerName} (${gOf(x.generalId).nameTh})` : gOf(x.generalId).nameTh
+  /** Ask who dealt the killing blow; default to the current-turn player. */
+  const askKill = (s: Seat) => {
+    const t = seats.find((x) => x.id === turnId)
+    setKillPrompt({ seatId: s.id, killerId: t && t.alive && t.id !== s.id ? t.id : '' })
+  }
+  const confirmKill = (seatId: string, killerId: string) => {
+    const s = seats.find((x) => x.id === seatId)!
+    const by = seats.find((x) => x.id === killerId) ?? null
+    const head = `${who(s)} (${roleLabel(s.role)}) เสียชีวิต${by ? `, ผู้กำจัด: ${who(by)}` : ', ไม่มีผู้กำจัด'}`
+    if (!s.role) setEvent(`${head}. ยังไม่ได้กำหนดบทบาท จึงคิดรางวัลไม่ได้`)
+    else if (s.role === 'rebel' && by) setEvent(`${head}. ${who(by)} จั่วการ์ด 3 ใบ`, 'reward')
+    else if (s.role === 'loyalist' && by?.role === 'emperor') setEvent(`${head}. จักรพรรดิต้องทิ้งการ์ดบนมือและอุปกรณ์ทั้งหมด`, 'penalty')
+    else setEvent(`${head}. ${killConsequence(by?.role ?? null, s.role)}`)
+    patch(s.id, (x) => ({ ...x, alive: false, hp: 0 }))
+    setKillPrompt(null)
+  }
   const toggleAlive = (s: Seat) => {
-    const killer = seats.find((x) => x.id === turnId)
-    if (s.alive) {
-      const by = killer && killer.id !== s.id && killer.alive ? killer : null
-      setEvent(`${gOf(s.generalId).nameTh} (${roleLabel(s.role)}) เสียชีวิต${by ? ` · ผู้กำจัด: ${gOf(by.generalId).nameTh} ผู้เล่นในเทิร์น` : ''} → ${s.role ? killConsequence(by?.role ?? null, s.role) : "ยังไม่ได้กำหนดบทบาท จึงคิดรางวัลไม่ได้"}`)
-      patch(s.id, (x) => ({ ...x, alive: false, hp: 0 }))
-    } else {
-      setEvent(null)
-      patch(s.id, (x) => ({ ...x, alive: true, hp: Math.max(1, x.hp) }))
-    }
+    if (s.alive) { askKill(s); return }
+    setEvent(null)
+    patch(s.id, (x) => ({ ...x, alive: true, hp: Math.max(1, x.hp) }))
   }
   const changeHp = (s: Seat, d: number) => {
     const hp = s.hp + d
@@ -307,7 +320,7 @@ export default function Scenarios() {
               return (
                 <SeatToken key={s.id} seat={s} x={p.x} y={p.y} size={size} selected={s.id === selected} isTurn={s.id === turnId} reach={reachById[s.id]}
                   dimmed={!!sel && sel.alive && s.id !== sel.id && !(reachById[s.id]?.canAttack || reachById[s.id]?.canSteal)}
-                  showRole={showRole(s)} onClick={() => setSelected(selected === s.id ? null : s.id)} />
+                  showRole={showRole(s)} onClick={() => { setSelected(selected === s.id ? null : s.id); setKillPrompt(null) }} />
               )
             })}
           </div>
@@ -364,7 +377,12 @@ export default function Scenarios() {
                 </div>
               )
             })()}
-            {event && <p className="mt-3 rounded-lg border border-blood-400/50 bg-blood-400/10 p-2 text-sm">⚡ {event}</p>}
+            {event && (
+              <div className={`mt-3 flex gap-2 rounded-xl border-2 p-3 text-sm ${event.tone === 'reward' ? 'border-emerald-500 bg-emerald-500/15' : event.tone === 'penalty' ? 'border-blood-400 bg-blood-400/15' : 'border-gold-500/40 bg-gold-500/10'}`} role="status">
+                {event.tone === 'reward' ? <Gift size={20} className="shrink-0 text-emerald-400" aria-hidden /> : event.tone === 'penalty' ? <Ban size={20} className="shrink-0 text-blood-400" aria-hidden /> : <Skull size={20} className="shrink-0 text-gold-400" aria-hidden />}
+                <p className={event.tone === 'none' ? '' : 'font-semibold'}>{event.text}</p>
+              </div>
+            )}
           </div>
 
           {!sel ? (
@@ -447,6 +465,21 @@ export default function Scenarios() {
                       <button role="radio" aria-checked={sel.alive} onClick={() => !sel.alive && toggleAlive(sel)} className={`flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition ${sel.alive ? 'bg-emerald-600 text-white' : 'hover:bg-white/5'}`}><Heart size={15} aria-hidden /> มีชีวิต</button>
                       <button role="radio" aria-checked={!sel.alive} onClick={() => sel.alive && toggleAlive(sel)} className={`flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition ${!sel.alive ? 'bg-ink-600 text-paper-50' : 'hover:bg-white/5'}`}><Skull size={15} aria-hidden /> เสียชีวิต</button>
                     </div>
+                    {killPrompt?.seatId === sel.id && (
+                      <div className="rounded-xl border-2 border-blood-400/70 bg-blood-500/10 p-3">
+                        <label className="block text-sm font-semibold">ใครเป็นผู้กำจัด?
+                          <select value={killPrompt.killerId} onChange={(e) => setKillPrompt({ seatId: sel.id, killerId: e.target.value })} className="input mt-1 h-11 cursor-pointer py-0">
+                            {seats.filter((x) => x.alive && x.id !== sel.id).map((x) => <option key={x.id} value={x.id}>{who(x)}{x.id === turnId ? ' (เทิร์นนี้)' : ''}</option>)}
+                            <option value="">ไม่มีผู้กำจัด (ฟ้าลงโทษ / ลดเลือดตัวเอง)</option>
+                          </select>
+                        </label>
+                        <p className="mt-1 text-xs muted">นับคนที่สร้างความเสียหายครั้งสุดท้าย เช่น คนที่ลงเกาทัณฑ์พันดอก แม้ไม่ใช่เทิร์นของเขา</p>
+                        <div className="mt-2 flex gap-2">
+                          <button onClick={() => confirmKill(sel.id, killPrompt.killerId)} className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-blood-500 text-sm font-semibold text-paper-50 hover:bg-blood-400"><Skull size={15} aria-hidden /> ยืนยันเสียชีวิต</button>
+                          <button onClick={() => setKillPrompt(null)} className="h-10 rounded-lg border border-gold-500/40 px-3 text-sm hover:bg-white/5">ยกเลิก</button>
+                        </div>
+                      </div>
+                    )}
                   </fieldset>
 
                   <fieldset className="space-y-2">

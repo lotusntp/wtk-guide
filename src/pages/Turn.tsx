@@ -5,6 +5,7 @@ import { iconFor } from '../components/icons'
 import { Hearts, PageHeader, Section, VerifyBadge } from '../components/ui'
 import { combatSteps, distanceRules, rulesMeta, turnPhases } from '../data/rules'
 import { attackCheck } from '../lib/distance'
+import Rewards from '../components/Rewards'
 
 const I = iconFor
 const toneCls: Record<string, string> = {
@@ -132,6 +133,10 @@ export default function Turn() {
             )
           })}
         </div>
+      </Section>
+
+      <Section title="เมื่อมีคนตาย: รางวัลและบทลงโทษ">
+        <Rewards />
       </Section>
 
       <Section title="ระยะโจมตี (Interactive)">
