@@ -8,6 +8,7 @@ describe('official card references', () => {
     ['exnihilo', 'trick'], ['duel', 'trick'], ['barbarians', 'trick'],
     ['negate', 'trick'], ['borrowedsword', 'trick'], ['dismantle', 'trick'],
     ['peachgarden', 'trick'], ['peach', 'basic'], ['steal', 'trick'],
+    ['arrows', 'trick'], ['lightning', 'trick'], ['attack', 'basic'], ['dodge', 'basic'],
   ])('maps the supplied full-card image for %s to the correct category', (id, category) => {
     expect(cards.find((c) => c.id === id)?.category).toBe(category)
     expect(cardPhoto('cards', id)).toContain(`${id}.webp`)
