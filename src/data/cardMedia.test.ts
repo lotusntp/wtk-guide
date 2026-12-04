@@ -9,9 +9,15 @@ describe('official card references', () => {
     ['negate', 'trick'], ['borrowedsword', 'trick'], ['dismantle', 'trick'],
     ['peachgarden', 'trick'], ['peach', 'basic'], ['steal', 'trick'],
     ['arrows', 'trick'], ['lightning', 'trick'], ['attack', 'basic'], ['dodge', 'basic'],
+    ['harvest', 'trick'], ['acedia', 'trick'],
   ])('maps the supplied full-card image for %s to the correct category', (id, category) => {
     expect(cards.find((c) => c.id === id)?.category).toBe(category)
     expect(cardPhoto('cards', id)).toContain(`${id}.webp`)
+  })
+
+  it('has a full-card image for every basic and trick card in the guide', () => {
+    const required = cards.filter((c) => c.category === 'basic' || c.category === 'trick')
+    expect(required.filter((c) => !cardPhoto('cards', c.id)).map((c) => c.id)).toEqual([])
   })
 
   it('has one distinct restored full-card image code for each general', () => {

@@ -48,7 +48,7 @@ scripts/gen-svg.mjs
 | `illustrations/hero.webp`, `roles/*.webp` | สร้างด้วย ChatGPT image generation ตาม art direction ของโปรเจกต์ |
 | `generals/*.svg`, `cards/*.svg`, `roles/*.svg` (สำรอง) | SVG ต้นฉบับ สร้างจาก `scripts/gen-svg.mjs` |
 | `src/card-photos/generals/*.webp` | ภาพหน้าการ์ดขุนพล Standard Edition ภาษาไทยครบ 27 ใบ ฉบับปรับความชัดจากผู้ใช้ (ดูรหัสใน `src/data/cardMedia.ts`) · การ์ดต้นฉบับ © YOKAGAMES · เครดิตภาพประกอบระบุบนการ์ด |
-| `src/card-photos/cards/*.webp` | ภาพหน้าการ์ดพิชัยยุทธภาษาไทยเต็มใบจากผู้ใช้ · การ์ดอุบาย 10 แบบ และการ์ดพื้นฐาน 3 แบบ |
+| `src/card-photos/cards/*.webp` | ภาพหน้าการ์ดพิชัยยุทธภาษาไทยเต็มใบจากผู้ใช้ · ครบการ์ดอุบาย 12 แบบและการ์ดพื้นฐาน 3 แบบตามรายการในคู่มือ |
 
 หน้าการ์ดพิชัยยุทธ ขุนพล และบทบาท แสดงภาพถ่ายตัวอย่างจาก [บทความลานละเล่น](https://www.lanlalen.com/article/115/) โดยอ้างอิงไฟล์ต้นทางและเปิดดูภาพขนาดเต็มได้ หน้ารายละเอียดขุนพล 27 คนและการ์ดอุบายที่มีช่วงอ้างอิง เปิด [คลิปของลานละเล่น](https://www.youtube.com/watch?v=VzpBAfn02Mg) ตรงช่วงที่เกี่ยวข้องได้โดยไม่ต้องค้นเอง
 
