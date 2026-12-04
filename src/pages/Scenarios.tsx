@@ -91,7 +91,7 @@ export default function Scenarios() {
           </div>
         </div>
 
-        <aside className={`panel h-fit border-2 p-5 ${outcome.status === 'ended' ? 'border-gold-400' : 'border-sky-500'}`} aria-live="polite">
+        <aside className={`panel order-first h-fit border-2 p-5 lg:order-none lg:sticky lg:top-32 ${outcome.status === 'ended' ? 'border-gold-400' : 'border-sky-500'}`} aria-live="polite">
           <p className="text-sm muted">ผลการคำนวณ</p>
           {outcome.status === 'ended' ? (
             <>
