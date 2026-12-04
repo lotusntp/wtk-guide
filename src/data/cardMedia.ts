@@ -11,6 +11,19 @@ export const suppliedCardNames: Readonly<Partial<Record<string, string>>> = {
   crossbow: 'หน้าไม้กล',
   doubleswords: 'กระบี่ชวงกู่',
   axe: 'ขวานก้วนสือ',
+  greendragon: 'ง้าวมังกรเขียว',
+  qinggang: 'กระบี่ชิงกัง',
+}
+
+export const horsePhotoSamples: Readonly<Partial<Record<string, readonly { id: string; name: string }[]>>> = {
+  'horse-plus': [
+    { id: 'horse-plus', name: 'เต็กเลา' },
+  ],
+  'horse-minus': [
+    { id: 'horse-minus', name: 'ตี้หลู' },
+    { id: 'horse-dayuan', name: 'ต้าหยวน' },
+    { id: 'horse-redhare', name: 'เซ็กเธาว์ (ม้าแดง)' },
+  ],
 }
 
 // Printed IDs on the contributor's enhanced images. These files skip the PDF scan filter.

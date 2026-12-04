@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { atPublisher, cardPhoto, enhancedGeneralCardCodes, generalClips, publisherEmbed, strategyClips, suppliedCardNames } from './cardMedia'
+import { atPublisher, cardPhoto, enhancedGeneralCardCodes, generalClips, horsePhotoSamples, publisherEmbed, strategyClips, suppliedCardNames } from './cardMedia'
 import { generals } from './generals'
 import { cards } from './cards'
 
@@ -11,9 +11,22 @@ describe('official card references', () => {
     ['arrows', 'trick'], ['lightning', 'trick'], ['attack', 'basic'], ['dodge', 'basic'],
     ['harvest', 'trick'], ['acedia', 'trick'],
     ['crossbow', 'weapon'], ['doubleswords', 'weapon'], ['axe', 'weapon'], ['eighttrigrams', 'armor'],
+    ['greendragon', 'weapon'], ['qinggang', 'weapon'], ['horse-plus', 'horse'], ['horse-minus', 'horse'],
   ])('maps the supplied full-card image for %s to the correct category', (id, category) => {
     expect(cards.find((c) => c.id === id)?.category).toBe(category)
     expect(cardPhoto('cards', id)).toContain(`${id}.webp`)
+  })
+
+  it('keeps the four supplied mounts in the two matching distance groups', () => {
+    const plus = horsePhotoSamples['horse-plus'] ?? []
+    const minus = horsePhotoSamples['horse-minus'] ?? []
+    expect(cards.find((c) => c.id === 'horse-plus')?.horse).toBe('+1')
+    expect(cards.find((c) => c.id === 'horse-minus')?.horse).toBe('-1')
+    expect(plus.map((sample) => sample.name)).toEqual(['เต็กเลา'])
+    expect(minus.map((sample) => sample.name)).toEqual(['ตี้หลู', 'ต้าหยวน', 'เซ็กเธาว์ (ม้าแดง)'])
+    for (const sample of [...plus, ...minus]) {
+      expect(cardPhoto('cards', sample.id)).toContain(`${sample.id}.webp`)
+    }
   })
 
   it('shows provisional Thai equipment names only for matching cards with images', () => {

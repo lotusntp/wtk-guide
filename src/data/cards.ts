@@ -122,8 +122,8 @@ export const cards: GameCard[] = [
   // ── เกราะ ──
   c({ id: 'eighttrigrams', nameTh: 'ค่ายกล 8 ทิศ', nameEn: 'Eight Trigrams', category: 'armor', ability: 'เมื่อต้องใช้การ์ดหลบ ทำการตัดสินได้ ถ้าเป็นสีแดง ถือว่าใช้การ์ดหลบแล้ว', whenToUse: 'เมื่อถูกโจมตี', targeting: '—', example: 'ถูกโจมตี ไม่มีหลบ → ตัดสินได้ ♦ → หลบสำเร็จ', caution: 'ถ้าตัดสินเป็นดำ ยังลงการ์ดหลบจริงได้', exceptions: 'การ์ดหลบจากค่ายกล ใช้เป็นโจมตีด้วยทักษะจูล่งไม่ได้' }),
   // ── พาหนะ ──
-  c({ id: 'horse-plus', nameTh: null, nameEn: '+1 Horse (เช่น Dilu, Shadow, Flying Lightning)', category: 'horse', horse: '+1', ability: 'ผู้อื่นมองคุณไกลขึ้น 1', whenToUse: 'ติดตั้งในช่วงเล่นการ์ด', targeting: '—', example: 'คนข้าง ๆ ไม่มีอาวุธ จะตีคุณไม่ถึง', caution: 'ติดได้ประเภทละ 1 ตัว', exceptions: '—', verificationNote: 'ชื่อม้าแต่ละตัวภาษาไทยยังไม่ได้ตรวจสอบ' }, false),
-  c({ id: 'horse-minus', nameTh: null, nameEn: '−1 Horse (เช่น Red Hare, Dayuan, Hualiu)', category: 'horse', horse: '-1', ability: 'คุณมองผู้อื่นใกล้ขึ้น 1', whenToUse: 'ติดตั้งในช่วงเล่นการ์ด', targeting: '—', example: 'ตีคนที่ห่าง 2 ได้แม้ไม่มีอาวุธ', caution: 'ติดได้ประเภทละ 1 ตัว', exceptions: '—', verificationNote: 'คลิปเอ่ยถึงม้า "ต้าหยวน" – ชื่อตัวอื่นยังไม่ได้ตรวจสอบ' }, false),
+  c({ id: 'horse-plus', nameTh: 'ม้า +1', nameEn: '+1 Horse', category: 'horse', horse: '+1', ability: 'ผู้อื่นมองคุณไกลขึ้น 1', whenToUse: 'ติดตั้งในช่วงเล่นการ์ด', targeting: '—', example: 'คนข้าง ๆ ไม่มีอาวุธ จะตีคุณไม่ถึง', caution: 'ติดได้ประเภทละ 1 ตัว', exceptions: '—', verificationNote: 'ภาพการ์ดเต็กเลาที่ผู้ใช้ส่งมาระบุ +1' }, false),
+  c({ id: 'horse-minus', nameTh: 'ม้า −1', nameEn: '−1 Horse', category: 'horse', horse: '-1', ability: 'คุณมองผู้อื่นใกล้ขึ้น 1', whenToUse: 'ติดตั้งในช่วงเล่นการ์ด', targeting: '—', example: 'ตีคนที่ห่าง 2 ได้แม้ไม่มีอาวุธ', caution: 'ติดได้ประเภทละ 1 ตัว', exceptions: '—', verificationNote: 'ตี้หลูเป็นม้า −1 ตามหน้าการ์ดฉบับภาษาไทยที่ผู้ใช้ยืนยัน ภาพต้าหยวนและเซ็กเธาว์ที่ส่งมาก็ระบุ −1' }, false),
 ]
 
 export const categoryLabels: Record<CardCategory, string> = {
