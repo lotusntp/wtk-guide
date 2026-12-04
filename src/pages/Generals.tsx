@@ -27,7 +27,7 @@ export function GeneralDetail({ g }: { g: General }) {
         <figure className="mb-5 rounded-xl border border-gold-500/30 p-3">
           <FullCardPhoto src={photo} name={g.nameTh} imageClassName={`max-w-[27rem] ${enhancedCardCode ? '' : 'card-scan'}`} />
           {cardCode && <figcaption className="mt-2 text-center text-xs muted">{enhancedCardCode ? 'ภาพหน้าการ์ดฉบับปรับความชัดจากผู้ใช้' : 'ภาพจากการ์ดจริง'} · การ์ดต้นฉบับ © YOKAGAMES · เครดิตภาพประกอบระบุบนการ์ด</figcaption>}
-          {g.id === 'luxun' && <p className="mt-2 text-center text-sm muted">ชื่อในภาพสะกดคลาดเคลื่อน การ์ดรหัส WU 007 คือ ลกซุน</p>}
+          {(g.id === 'luxun' || g.id === 'zhaoyun') && <p className="mt-2 text-center text-sm muted">ชื่อในภาพสะกดคลาดเคลื่อน การ์ดรหัส {cardCode} คือ {g.nameTh}</p>}
         </figure>
       )}
       {!photo && clip !== undefined && <PublisherCardClip key={g.id} name={g.nameTh} start={clip} />}
