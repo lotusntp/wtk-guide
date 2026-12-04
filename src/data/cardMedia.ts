@@ -6,36 +6,8 @@ const photos = import.meta.glob<string>('../card-photos/{cards,generals,roles}/*
 
 export type CardCollection = 'cards' | 'generals' | 'roles'
 
-// Printed IDs on the contributor's full-card images. These already restored files skip the PDF scan filter.
-export const restoredGeneralCardCodes: Readonly<Partial<Record<string, string>>> = {
-  huatuo: 'QUN 001',
-  lubu: 'QUN 002',
-  diaochan: 'QUN 003',
-  huaxiong: 'QUN 019',
-  yuanshu: 'QUN 021',
-  liubei: 'SHU 001',
-  guanyu: 'SHU 002',
-  zhangfei: 'SHU 003',
-  zhugeliang: 'SHU 004',
-  zhaoyun: 'SHU 005',
-  machao: 'SHU 006',
-  huangyueying: 'SHU 007',
-  caocao: 'WEI 001',
-  simayi: 'WEI 002',
-  xiahoudun: 'WEI 003',
-  zhangliao: 'WEI 004',
-  xuchu: 'WEI 005',
-  guojia: 'WEI 006',
-  zhenji: 'WEI 007',
-  sunquan: 'WU 001',
-  ganning: 'WU 002',
-  lumeng: 'WU 003',
-  huanggai: 'WU 004',
-  zhouyu: 'WU 005',
-  daqiao: 'WU 006',
-  luxun: 'WU 007',
-  sunshangxiang: 'WU 008',
-}
+// These files were already enhanced by the contributor; don't apply the PDF scan filter.
+export const enhancedGeneralPhotos: ReadonlySet<string> = new Set(['zhugeliang', 'simayi', 'diaochan'])
 
 export function cardPhoto(collection: CardCollection, id: string) {
   const filenames = ['webp', 'jpg', 'jpeg', 'png'].map((ext) => `../card-photos/${collection}/${id}.${ext}`)

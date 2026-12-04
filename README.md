@@ -47,7 +47,7 @@ scripts/gen-svg.mjs
 |---|---|
 | `illustrations/hero.webp`, `roles/*.webp` | สร้างด้วย ChatGPT image generation ตาม art direction ของโปรเจกต์ |
 | `generals/*.svg`, `cards/*.svg`, `roles/*.svg` (สำรอง) | SVG ต้นฉบับ สร้างจาก `scripts/gen-svg.mjs` |
-| `src/card-photos/generals/*.webp` | ภาพหน้าการ์ดขุนพล Standard Edition ภาษาไทยครบ 27 ใบ ฉบับปรับความชัดจากผู้ใช้ · การ์ดต้นฉบับ © YOKAGAMES |
+| `src/card-photos/generals/*.webp` | ภาพหน้าการ์ดภาษาไทยเต็มใบฉบับปรับความชัดจากผู้ใช้: SHU 004, QUN 003 และ WEI 002 · การ์ดต้นฉบับ © YOKAGAMES, illustration: Kayak |
 
 หน้าการ์ดพิชัยยุทธ ขุนพล และบทบาท แสดงภาพถ่ายตัวอย่างจาก [บทความลานละเล่น](https://www.lanlalen.com/article/115/) โดยอ้างอิงไฟล์ต้นทางและเปิดดูภาพขนาดเต็มได้ หน้ารายละเอียดขุนพล 27 คนและการ์ดอุบายที่มีช่วงอ้างอิง เปิด [คลิปของลานละเล่น](https://www.youtube.com/watch?v=VzpBAfn02Mg) ตรงช่วงที่เกี่ยวข้องได้โดยไม่ต้องค้นเอง
 
