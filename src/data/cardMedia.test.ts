@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { atPublisher, cardPhoto, enhancedGeneralCardCodes, generalClips, publisherEmbed, strategyClips } from './cardMedia'
+import { atPublisher, cardPhoto, enhancedGeneralCardCodes, generalClips, publisherEmbed, strategyClips, suppliedCardNames } from './cardMedia'
 import { generals } from './generals'
 import { cards } from './cards'
 
@@ -10,9 +10,17 @@ describe('official card references', () => {
     ['peachgarden', 'trick'], ['peach', 'basic'], ['steal', 'trick'],
     ['arrows', 'trick'], ['lightning', 'trick'], ['attack', 'basic'], ['dodge', 'basic'],
     ['harvest', 'trick'], ['acedia', 'trick'],
+    ['crossbow', 'weapon'], ['doubleswords', 'weapon'], ['axe', 'weapon'], ['eighttrigrams', 'armor'],
   ])('maps the supplied full-card image for %s to the correct category', (id, category) => {
     expect(cards.find((c) => c.id === id)?.category).toBe(category)
     expect(cardPhoto('cards', id)).toContain(`${id}.webp`)
+  })
+
+  it('shows provisional Thai equipment names only for matching cards with images', () => {
+    for (const id of Object.keys(suppliedCardNames)) {
+      expect(cards.find((c) => c.id === id)?.nameTh).toBeNull()
+      expect(cardPhoto('cards', id)).toContain(`${id}.webp`)
+    }
   })
 
   it('has a full-card image for every basic and trick card in the guide', () => {

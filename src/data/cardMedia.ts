@@ -6,6 +6,13 @@ const photos = import.meta.glob<string>('../card-photos/{cards,generals,roles}/*
 
 export type CardCollection = 'cards' | 'generals' | 'roles'
 
+// Labels read from contributor images, not verified names from the printed Thai edition.
+export const suppliedCardNames: Readonly<Partial<Record<string, string>>> = {
+  crossbow: 'หน้าไม้กล',
+  doubleswords: 'กระบี่ชวงกู่',
+  axe: 'ขวานก้วนสือ',
+}
+
 // Printed IDs on the contributor's enhanced images. These files skip the PDF scan filter.
 export const enhancedGeneralCardCodes: Readonly<Partial<Record<string, string>>> = {
   zhugeliang: 'SHU 004',

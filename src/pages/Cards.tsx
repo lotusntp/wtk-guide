@@ -3,12 +3,13 @@ import { Layers, Search } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { CardPhoto, FullCardPhoto, PublisherCardClip, PublisherCardPhoto } from '../components/CardMedia'
 import { Modal, PageHeader, VerifyBadge } from '../components/ui'
-import { cardPhoto, strategyClips } from '../data/cardMedia'
+import { cardPhoto, strategyClips, suppliedCardNames } from '../data/cardMedia'
 import { cards, categoryLabels } from '../data/cards'
 import type { CardCategory, GameCard } from '../data/types'
 
 const cats = Object.keys(categoryLabels) as CardCategory[]
 const photoCount = cards.filter((c) => cardPhoto('cards', c.id)).length
+const displayName = (c: GameCard) => c.nameTh ?? suppliedCardNames[c.id] ?? c.nameEn
 
 function Row({ k, v }: { k: string; v: string }) {
   return (
@@ -29,7 +30,7 @@ export default function Cards() {
   const selectedClip = sel ? strategyClips[sel.id] : undefined
   const list = useMemo(() => {
     const t = q.trim().toLowerCase()
-    return cards.filter((c) => (!withPhoto || cardPhoto('cards', c.id)) && (cat === 'all' || c.category === cat) && (!t || `${c.nameTh ?? ''} ${c.nameEn} ${c.ability}`.toLowerCase().includes(t)))
+    return cards.filter((c) => (!withPhoto || cardPhoto('cards', c.id)) && (cat === 'all' || c.category === cat) && (!t || `${displayName(c)} ${c.nameEn} ${c.ability}`.toLowerCase().includes(t)))
   }, [q, cat, withPhoto])
 
   return (
@@ -65,10 +66,10 @@ export default function Cards() {
           const photo = cardPhoto('cards', c.id)
           return (
             <button key={c.id} onClick={() => setSel(c)} className="panel overflow-hidden text-left transition hover:-translate-y-1 hover:border-gold-400">
-              {photo && <CardPhoto src={photo} name={c.nameTh ?? c.nameEn} className="aspect-[127/176] w-full p-2" />}
+              {photo && <CardPhoto src={photo} name={displayName(c)} className="aspect-[127/176] w-full p-2" />}
               <div className="p-3">
-                <p className="font-serif text-lg font-bold leading-tight">{c.nameTh ?? c.nameEn}</p>
-                <p className="text-xs muted">{c.nameTh ? c.nameEn : 'รอตรวจสอบชื่อไทย'}</p>
+                <p className="font-serif text-lg font-bold leading-tight">{displayName(c)}</p>
+                <p className="text-xs muted">{displayName(c) !== c.nameEn ? c.nameEn : 'รอตรวจสอบชื่อไทย'}</p>
                 <p className="mt-1 text-xs text-gold-600 dark:text-gold-300">{categoryLabels[c.category]}</p>
                 <div className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-xs muted">
                   {c.range && <span>ระยะ {c.range}</span>}
@@ -82,7 +83,7 @@ export default function Cards() {
       </div>
       {list.length === 0 && <p className="panel p-6 text-center muted">ไม่พบการ์ดที่ตรงกับเงื่อนไข</p>}
 
-      <Modal open={!!sel} onClose={() => setSel(null)} title={sel?.nameTh ?? sel?.nameEn ?? ''}>
+      <Modal open={!!sel} onClose={() => setSel(null)} title={sel ? displayName(sel) : ''}>
         {sel && (
           <div>
             <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -90,12 +91,12 @@ export default function Cards() {
               <span className="text-sm muted">{sel.nameEn}</span>
               <VerifyBadge status={sel.verificationStatus} note={sel.verificationNote} />
             </div>
-            {!sel.nameTh && <p className="mb-3 rounded-lg border border-blood-400/50 p-3 text-sm text-blood-400">ชื่อภาษาไทย: รอตรวจสอบกับการ์ดจริง</p>}
+            {!sel.nameTh && <p className="mb-3 rounded-lg border border-blood-400/50 p-3 text-sm text-blood-400">{suppliedCardNames[sel.id] ? 'ชื่อไทยแสดงตามภาพที่ผู้ใช้ส่งมา ยังไม่ได้ยืนยันกับการ์ดฉบับพิมพ์' : 'ชื่อภาษาไทย: รอตรวจสอบกับการ์ดจริง'}</p>}
             {!selectedPhoto && selectedClip !== undefined && <PublisherCardClip key={sel.id} name={sel.nameTh ?? sel.nameEn} start={selectedClip} />}
             {!selectedPhoto && selectedClip === undefined && <p className="mb-3 text-sm muted">ยังไม่มีภาพหน้าการ์ดใบนี้ที่ยืนยันได้</p>}
             <div className={selectedPhoto ? 'grid gap-4 sm:grid-cols-[240px_1fr]' : undefined}>
               {selectedPhoto && <figure>
-                <FullCardPhoto src={selectedPhoto} name={sel.nameTh ?? sel.nameEn} />
+                <FullCardPhoto src={selectedPhoto} name={displayName(sel)} />
                 <figcaption className="mt-2 text-center text-xs muted">ภาพหน้าการ์ดจากผู้ใช้</figcaption>
               </figure>}
               <dl>
