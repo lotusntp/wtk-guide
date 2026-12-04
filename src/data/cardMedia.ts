@@ -17,6 +17,9 @@ export const enhancedGeneralCardCodes: Readonly<Partial<Record<string, string>>>
   machao: 'SHU 006',
   ganning: 'WU 002',
   huaxiong: 'QUN 019',
+  xiahoudun: 'WEI 003',
+  guanyu: 'SHU 002',
+  zhangfei: 'SHU 003',
 }
 
 export function cardPhoto(collection: CardCollection, id: string) {
