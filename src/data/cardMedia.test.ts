@@ -4,6 +4,11 @@ import { generals } from './generals'
 import { cards } from './cards'
 
 describe('official card references', () => {
+  it('has one distinct restored full-card image code for each general', () => {
+    expect(Object.keys(enhancedGeneralCardCodes).sort()).toEqual(generals.map((g) => g.id).sort())
+    expect(new Set(Object.values(enhancedGeneralCardCodes)).size).toBe(generals.length)
+  })
+
   it.each(Object.entries(enhancedGeneralCardCodes))(
     'has the matching enhanced full-card image for %s',
     (id, cardCode) => {

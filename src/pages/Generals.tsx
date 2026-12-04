@@ -89,7 +89,8 @@ export default function Generals() {
         </defs>
       </svg>
       <PageHeader title="ขุนพลทั้งหมด" subtitle="27 ขุนพลจาก Standard Edition · ค้นหาด้วยชื่ออื่น เช่น “ขงเบ้ง” ได้" icon={<Swords />} />
-      {!withPhoto && <PublisherCardPhoto collection="generals" />}
+      {!withPhoto && photoCount < generals.length && <PublisherCardPhoto collection="generals" />}
+      {photoCount === generals.length && <p className="mb-4 text-sm muted">มีภาพหน้าการ์ดเต็มใบครบ {photoCount} ขุนพล · กดที่การ์ดเพื่อเปิดภาพขนาดเต็ม</p>}
       <div className="mb-5 space-y-3">
         <button type="button" className={withPhoto ? 'chip-on' : 'chip-off'} aria-pressed={withPhoto}
           onClick={() => {
@@ -98,7 +99,7 @@ export default function Generals() {
             else next.set('photo', '1')
             setParams(next)
           }}>
-          มีภาพการ์ดเต็มใบ ({photoCount})
+          {photoCount === generals.length ? 'แสดงการ์ดแบบภาพใหญ่' : `มีภาพการ์ดเต็มใบ (${photoCount})`}
         </button>
         <label className="relative block">
           <span className="sr-only">ค้นหาขุนพล</span>

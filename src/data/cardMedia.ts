@@ -32,6 +32,9 @@ export const enhancedGeneralCardCodes: Readonly<Partial<Record<string, string>>>
   huanggai: 'WU 004',
   zhouyu: 'WU 005',
   guojia: 'WEI 006',
+  sunshangxiang: 'WU 008',
+  daqiao: 'WU 006',
+  yuanshu: 'QUN 021',
 }
 
 export const enhancedGeneralCardNotes: Readonly<Partial<Record<string, string>>> = {
@@ -41,6 +44,9 @@ export const enhancedGeneralCardNotes: Readonly<Partial<Record<string, string>>>
   xuchu: 'ชื่อในภาพสะกดคลาดเคลื่อน การ์ดรหัส WEI 005 คือ เคาทู',
   zhenji: 'ชื่อในภาพสะกดคลาดเคลื่อน การ์ดรหัส WEI 007 คือ เอียนสี ภาพแสดงพลังชีวิต 4 หน่วย แต่ข้อมูลในคู่มือระบุ 3 หน่วย',
   huanggai: 'ชื่อขุนพลและชื่อก๊กภาษาไทยในภาพคลาดเคลื่อน การ์ดรหัส WU 004 คือ อุยกาย แห่งง่อก๊ก',
+  sunshangxiang: 'ชื่อในภาพสะกดคลาดเคลื่อน การ์ดรหัส WU 008 คือ ซุนซางเซียง แห่งง่อก๊ก',
+  daqiao: 'ชื่อก๊กภาษาไทยในภาพคลาดเคลื่อน การ์ดรหัส WU 006 คือ ไต้เกี้ยว แห่งง่อก๊ก',
+  yuanshu: 'ข้อความชื่อก๊กภาษาไทยในภาพคลาดเคลื่อน การ์ดรหัส QUN 021 คือ อ้วนสุด แห่งก๊กอิสระ',
 }
 
 export function cardPhoto(collection: CardCollection, id: string) {
