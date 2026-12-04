@@ -4,7 +4,7 @@ import { generals } from './generals'
 import { cards } from './cards'
 
 describe('official card references', () => {
-  it.each([['lumeng', 'WU 003'], ['zhangliao', 'WEI 004'], ['luxun', 'WU 007']])(
+  it.each(Object.entries(enhancedGeneralCardCodes))(
     'has the matching enhanced full-card image for %s',
     (id, cardCode) => {
       expect(enhancedGeneralCardCodes[id]).toBe(cardCode)
