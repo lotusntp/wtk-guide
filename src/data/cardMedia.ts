@@ -6,8 +6,15 @@ const photos = import.meta.glob<string>('../card-photos/{cards,generals,roles}/*
 
 export type CardCollection = 'cards' | 'generals' | 'roles'
 
-// These files were already enhanced by the contributor; don't apply the PDF scan filter.
-export const enhancedGeneralPhotos: ReadonlySet<string> = new Set(['zhugeliang', 'simayi', 'diaochan'])
+// Printed IDs on the contributor's enhanced images. These files skip the PDF scan filter.
+export const enhancedGeneralCardCodes: Readonly<Partial<Record<string, string>>> = {
+  zhugeliang: 'SHU 004',
+  simayi: 'WEI 002',
+  diaochan: 'QUN 003',
+  lumeng: 'WU 003',
+  zhangliao: 'WEI 004',
+  luxun: 'WU 007',
+}
 
 export function cardPhoto(collection: CardCollection, id: string) {
   const filenames = ['webp', 'jpg', 'jpeg', 'png'].map((ext) => `../card-photos/${collection}/${id}.${ext}`)

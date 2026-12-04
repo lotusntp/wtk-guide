@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { atPublisher, cardPhoto, generalClips, publisherEmbed, strategyClips } from './cardMedia'
+import { atPublisher, cardPhoto, enhancedGeneralCardCodes, generalClips, publisherEmbed, strategyClips } from './cardMedia'
 import { generals } from './generals'
 import { cards } from './cards'
 
 describe('official card references', () => {
+  it.each([['lumeng', 'WU 003'], ['zhangliao', 'WEI 004'], ['luxun', 'WU 007']])(
+    'has the matching enhanced full-card image for %s',
+    (id, cardCode) => {
+      expect(enhancedGeneralCardCodes[id]).toBe(cardCode)
+      expect(cardPhoto('generals', id)).toContain(`${id}.webp`)
+    },
+  )
+
   it.each([['zhugeliang', 'SHU 004'], ['diaochan', 'QUN 003'], ['simayi', 'WEI 002']])(
     'uses the matching full-card photo and printed source for %s',
     (id, cardCode) => {
